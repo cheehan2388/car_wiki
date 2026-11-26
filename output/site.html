@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>車輛動力學方向地圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study map read by one engineer, calm and exact
+   IDEA a test-lab instrument panel: aluminium plate, black print, one orange pointer
+   PICTURE the model-by-direction matrix, derived from the wiki, shared models rise to the top
+   COLOUR aluminium #e9eaec ground, black ink, orange #ff4f00 pointer; night #141517
+   TYPE Geist 500/700 + Noto Sans TC
+   LAYOUT title band, matrix full width, trunk in three columns, directions in a grid, wiki below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#0d0e10,#ecedef);--soft:light-dark(#55585e,#a3a7ad);--card:light-dark(#fff,#1d1f23);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--accsoft:light-dark(#ffe3d6,#3a2015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Geist,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+a:hover{color:var(--acc)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:700;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:18px;line-height:1.3;margin:0 0 8px}
+.top{background:var(--ink);color:var(--bg)}
+.top a{color:inherit}
+.top .q{font-size:18px;max-width:46em;margin:0 0 18px}
+.latest{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;border-top:1px solid color-mix(in srgb,var(--bg) 30%,transparent);padding-top:14px;font-size:15px}
+.latest b{color:var(--acc)}
+.latest p,.latest ul{margin:0}.latest ul{padding-left:18px}
+.pic h2{max-width:30em}
+.sub{color:var(--soft);margin:0 0 18px;font-size:15px}
+.scroll{overflow-x:auto}
+.mx{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line)}
+.mx th,.mx td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center}
+.mx thead th{vertical-align:bottom;font-weight:500}
+.mx thead a{display:flex;flex-direction:column;align-items:center;text-decoration:none;gap:2px}
+.mx thead b{font-size:20px}
+.mx thead span{font-size:13px;color:var(--soft)}
+.mx tbody th{text-align:left;font-weight:500;white-space:nowrap}
+.mx i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line)}
+.mx i.on{background:var(--ink);border-color:var(--ink)}
+.mx tr.hot i.on{background:var(--acc);border-color:var(--acc)}
+.mx tr.hot th{color:var(--ink)}
+.mx td.n,.mx th.n{font-variant-numeric:tabular-nums;color:var(--soft);font-size:14px;width:4em}
+.mx tr.hot td.n{color:var(--acc);font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:16px}
+.unit{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 22px}
+.unit h3{font-size:19px}
+.unit p{margin:0 0 10px}.unit ul{margin:0 0 10px;padding-left:20px}.unit li{margin-bottom:4px}
+.unit strong{font-weight:700}
+.unit>:last-child{margin-bottom:0}
+.trunk .unit{border-top:4px solid var(--acc)}
+.dirs{background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+.next .unit{background:var(--accsoft);border-color:transparent;max-width:52em}
+.kb{border-top:1px solid var(--line)}
+.kbg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
+.grp h3{display:flex;gap:8px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.grp h3 span{color:var(--soft);font-weight:400;font-size:14px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 4px;min-height:44px;font-weight:500;list-style-position:outside}
+details[open]{background:var(--card);padding:0 16px 14px;margin-inline:-12px;border-radius:6px}
+details[open] summary{color:var(--acc)}
+details h2{font-size:16px;margin:18px 0 6px;color:var(--soft)}
+details h3{font-size:15px;margin:12px 0 4px}
+details p,details li{font-size:15px}
+details table{border-collapse:collapse;font-size:14px;display:block;overflow-x:auto}
+details td,details th{border:1px solid var(--line);padding:4px 8px}
+.meta{font-size:14px;color:var(--soft)}
+.off{color:var(--soft)}
+footer{color:var(--soft);font-size:14px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.kbg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top .q{font-size:16px}.unit{padding:16px}.mx tbody th{white-space:normal;font-size:14px}.mx th,.mx td{padding:8px 4px}.mx thead span{display:none}.mx td.n,.mx th.n{width:auto;font-size:13px}.mx i{width:12px;height:12px}}
+</style>
+</head>
+<body>
+<header class="band top" id="map"><div class="wrap">
+  <h1>車輛動力學方向地圖 v0</h1>
+  <p class="q">每個領域各自在回答什麼問題？哪一個最適合你深入？這張圖只用知識庫裡有出處的內容寫成，每句話都能點回來源。</p>
+  <div class="latest"><b>最新更新</b><span>2026-11-26 方向地圖 v0 上線</span><ul>
+<li>收錄 14 份公開來源，整理出 6 個模型頁、7 個概念頁、5 個方向頁。</li>
+<li>第一個成品：<a href="#map">方向地圖</a>，一頁看完共同主幹與五個方向。</li>
+</ul></div>
+</div></header>
+
+<section class="band pic"><div class="wrap">
+  <h2>單車模型（動力學）被 3 個方向共用，最值得先學</h2>
+  <p class="sub">橫列是模型與概念，直欄是五個方向；圓點表示該方向的頁面把它列為「需要的模型」。橘色列是兩個以上方向共用的。點名稱可展開下方的知識頁。</p>
+  <div class="scroll"><table class="mx"><thead><tr><th></th><th scope="col"><a href="#dir-stability-control"><b>A</b><span>穩定控制</span></a></th><th scope="col"><a href="#dir-path-tracking"><b>B</b><span>路徑追蹤</span></a></th><th scope="col"><a href="#dir-handling"><b>C</b><span>操控調校</span></a></th><th scope="col"><a href="#dir-ev-energy"><b>D</b><span>能耗續航</span></a></th><th scope="col"><a href="#dir-ride-comfort"><b>E</b><span>乘適性</span></a></th><th class="n">用到</th></tr></thead><tbody><tr class="hot"><th scope="row"><a href="#bicycle-model">單車模型（動力學）</a></th><td><i class=on></i></td><td><i class=on></i></td><td><i class=on></i></td><td><i></i></td><td><i></i></td><td class="n">3</td></tr><tr class=""><th scope="row"><a href="#slip-angle-cornering-stiffness">輪胎側偏角與側偏剛度</a></th><td><i class=on></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="#tire-saturation">輪胎飽和與摩擦圓</a></th><td><i class=on></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="#sideslip-angle">車身側滑角</a></th><td><i class=on></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="#kinematic-bicycle-model">運動學單車模型</a></th><td><i></i></td><td><i class=on></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="#model-validation">模型驗證</a></th><td><i></i></td><td><i class=on></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="#understeer-gradient">不足轉向梯度</a></th><td><i></i></td><td><i></i></td><td><i class=on></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="#load-transfer">載荷轉移</a></th><td><i></i></td><td><i></i></td><td><i class=on></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="#handling-tests">開迴路操控試驗</a></th><td><i></i></td><td><i></i></td><td><i class=on></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="#longitudinal-model">縱向模型（道路阻力）</a></th><td><i></i></td><td><i></i></td><td><i></i></td><td><i class=on></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="#energy-model">電動車能耗模型</a></th><td><i></i></td><td><i></i></td><td><i></i></td><td><i class=on></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="#quarter-car-model">四分之一車模型</a></th><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i class=on></i></td><td class="n">1</td></tr></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap"><div class="unit" id="u-intro"><h3>這張地圖在回答什麼</h3>
+<p>核心問題：車輛動力學的各個領域，各自在回答什麼問題？哪一個最適合你深入？</p>
+<p>中間是每個方向都會用到的<strong>共同主幹</strong>，周圍是五個<strong>方向</strong>。每一句都連回知識庫裡有出處的頁面，點進去可以看原始來源。這一版收了 14 份公開來源，起點設定在你已經懂的理論力學、控制、訊號處理（<span class="off">學習者程度</span>）。</p></div></div></section>
+
+<section class="band trunk"><div class="wrap">
+  <h2>共同主幹</h2>
+  <p class="sub">不管走哪個方向，這三塊遲早都會碰到。</p>
+  <div class="cols"><div class="unit" id="u-trunk-models"><h3>共同主幹 ①：兩個方向的運動</h3>
+<ul>
+<li><strong>縱向</strong>：驅動力扣掉坡度、滾動、慣性、空氣四種阻力，決定加減速（<a href="#longitudinal-model">縱向模型（道路阻力）</a>）。</li>
+<li><strong>側向與橫擺</strong>：<strong>單車模型</strong>把四輪車的前後各併成一輪，用來算轉彎時車子怎麼側移、怎麼轉頭。它代表的是四輪車，不是腳踏車（<a href="#s03-guiggiani-misconceptions">Guiggiani</a>）。</li>
+<li>運動學版只看幾何，不算力，適合低速（<a href="#kinematic-bicycle-model">運動學單車模型</a>）。</li>
+<li>動力學版加入輪胎側向力，車速高時需要（<a href="#bicycle-model">單車模型（動力學）</a>）。</li>
+</ul></div><div class="unit" id="u-trunk-tire"><h3>共同主幹 ②：輪胎</h3>
+<ul>
+<li>輪胎指的方向和實際走的方向差一個<strong>側偏角</strong>；角度小時，側向力和它成正比，比例常數叫<strong>側偏剛度</strong>（<a href="#slip-angle-cornering-stiffness">輪胎側偏角與側偏剛度</a>）。</li>
+<li>輪胎力有上限，縱向和側向共用，到頂叫<strong>飽和</strong>；這時線性模型失效（<a href="#tire-saturation">輪胎飽和與摩擦圓</a>）。</li>
+<li>Magic Formula 用 B、C、D、E 四個係數描述整條曲線；峰值係數 D 在乾柏油為 1、冰面為 0.1（<a href="#magic-formula">Magic Formula 輪胎模型</a>）。</li>
+</ul></div><div class="unit" id="u-trunk-validation"><h3>共同主幹 ③：驗證</h3>
+<p>模型寫完要跟可信的數據比：多步預測誤差、標準操控試驗、不同路面（<a href="#model-validation">模型驗證</a>）。標準試驗用固定的方向盤輸入（繞圓、階躍、正弦）量車子反應，時域與頻域各至少做一種（<a href="#handling-tests">開迴路操控試驗</a>）。</p></div></div>
+</div></section>
+
+<section class="band dirs"><div class="wrap">
+  <h2>五個方向</h2>
+  <p class="sub">每張卡：在做什麼、跟你背景的接點、第一步可以寫什麼程式。</p>
+  <div class="grid"><div class="unit" id="u-dir-stability"><h3>方向 A：底盤穩定控制（ESC）</h3>
+<p><strong>在做什麼</strong>：車子快打滑時用煞車把它拉回來。ESC 把實測橫擺角速度跟參考模型比，偏差太大就介入（<a href="#s07-grip-2009">Grip 等人</a>）。難點是<strong>側滑角</strong>（車頭方向與實際前進方向的夾角）量產車量不到，只能估；一般駕駛時約 2 度以下（<a href="#sideslip-angle">車身側滑角</a>）。</p>
+<p><strong>跟你的接點</strong>：觀測器、卡爾曼濾波是主角。</p>
+<p><strong>第一步</strong>：寫線性單車模型加觀測器，故意把側偏剛度改錯，看估測怎麼偏（<a href="#dir-stability-control">方向：底盤穩定控制（ESC）</a>）。</p></div><div class="unit" id="u-dir-path"><h3>方向 B：自駕路徑規劃與追蹤</h3>
+<p><strong>在做什麼</strong>：讓車沿規劃路線走，關鍵是選一個夠準又算得動的模型放進控制器，例如 <strong>MPC</strong>（模型預測控制：每一步用模型預測未來幾步，再挑最好的輸入）。實測中，4 步預測誤差運動學模型為 0.33 m（200 ms 離散）、動力學模型為 0.27 m（100 ms 離散），中低速兩者差不多（<a href="#s02-kong-2015">Kong 等人 2015</a>）。</p>
+<p><strong>跟你的接點</strong>：MPC、最佳控制。</p>
+<p><strong>第一步</strong>：同一組轉向輸入，比較兩種單車模型在不同車速下的軌跡差（<a href="#dir-path-tracking">方向：自駕路徑規劃與追蹤</a>）。</p></div><div class="unit" id="u-dir-handling"><h3>方向 C：操控性能評估與調校</h3>
+<p><strong>在做什麼</strong>：把「開起來的感覺」變成數字再去調。代表指標是<strong>不足轉向梯度</strong>：轉彎越快需要多打多少方向，正值推頭、負值甩尾，單位 deg/g（<a href="#understeer-gradient">不足轉向梯度</a>）。暫態則看響應時間、超越量、增益（<a href="#handling-tests">開迴路操控試驗</a>）。</p>
+<p><strong>跟你的接點</strong>：頻域試驗就是量轉移函數。</p>
+<p><strong>第一步</strong>：用單車模型畫「方向盤角 → 橫擺角速度」的伯德圖，看車速改變時怎麼變（<a href="#dir-handling">方向：操控性能評估與調校</a>）。</p></div><div class="unit" id="u-dir-ev"><h3>方向 D：電動車能耗與續航</h3>
+<p><strong>在做什麼</strong>：估一段路要耗多少電、煞車能回收多少，幾乎只用縱向模型。只用逐秒車速、加速度、坡度的模型，平均誤差可到 5.9%（<a href="#s10-fiori-2016">Fiori、Ahn、Rakha 2016</a>）；空調等輔助負載全年約多耗 12%（<a href="#energy-model">電動車能耗模型</a>）。</p>
+<p><strong>跟你的接點</strong>：數學最簡單、入門最快；數據驅動部分用到迴歸與訊號處理。</p>
+<p><strong>第一步</strong>：寫四個阻力項，輸入一段行車循環速度曲線，算輪端能量（<a href="#dir-ev-energy">方向：電動車能耗與續航</a>）。</p></div><div class="unit" id="u-dir-ride"><h3>方向 E：懸吊與乘適性</h3>
+<p><strong>在做什麼</strong>：在坐得舒服和輪胎壓得住地之間取捨。基本工具是<strong>四分之一車模型</strong>：只取一個車角，車身與車輪兩個質量加彈簧阻尼（<a href="#quarter-car-model">四分之一車模型</a>）。軟懸吊舒適但抓地差，硬的反之（<a href="#s12-ribeiro-2026">Ribeiro、Cunha Jr. 2026</a>）。</p>
+<p><strong>跟你的接點</strong>：多自由度振動＋路面功率譜，理論力學和訊號處理最直接用得上。</p>
+<p><strong>第一步</strong>：寫四分之一車模型，畫「路面 → 車身加速度」頻率響應，找兩個共振頻率（<a href="#dir-ride-comfort">方向：懸吊與乘適性</a>）。</p></div></div>
+</div></section>
+
+<section class="band next"><div class="wrap"><div class="unit" id="u-next"><h3>接下來怎麼選（推論）</h3>
+<p>A、B、C 三個方向都靠單車模型（<a href="#bicycle-model">單車模型（動力學）</a>）；D 用縱向模型，E 用四分之一車模型。如果還沒想好，先寫一個自己的單車模型最划算，因為三個方向共用。建議你讀完後挑一兩個有感覺的方向告訴我，下一輪就往那邊收來源、補 <span class="off">待辦</span> 裡缺的公式，並更新 <span class="off">學習者程度</span>。</p></div></div></section>
+
+<section class="band kb"><div class="wrap">
+  <h2>知識庫</h2>
+  <p class="sub">共 32 頁。來源頁標出「讀了什麼」：全文摘要、摘要頁或搜尋摘錄，可信度依序遞減。</p>
+  <div class="kbg"><section class="grp"><h3>方向<span>5</span></h3><details id="dir-ev-energy"><summary>方向：電動車能耗與續航</summary><h2>一句話</h2>
+<p>估算車子跑一段路要耗多少電、能回收多少；幾乎只用到縱向模型。</p>
+<h2>日常在做什麼</h2>
+<p>從來源看，這個方向處理的問題包括：
+- 建立即時能耗模型，支援節能駕駛與節能路徑規劃（<a href="#s10-fiori-2016">Fiori、Ahn、Rakha 2016</a>）。
+- 估再生煞車回收的能量（<a href="#s10-fiori-2016">Fiori、Ahn、Rakha 2016</a>）。
+- 比較物理模型、數據驅動、混合方法的能耗估計（<a href="#s11-dimartino-2022">Di Martino、Miraftabzadeh、Longo 2022</a>）。
+- 量化空調、坡度、溫度、駕駛風格對能耗的影響（<a href="#s11-dimartino-2022">Di Martino、Miraftabzadeh、Longo 2022</a>）。</p>
+<h2>需要的模型</h2>
+<ul>
+<li><a href="#longitudinal-model">縱向模型（道路阻力）</a>：四個阻力項。</li>
+<li><a href="#energy-model">電動車能耗模型</a>：輪端功率換算到電池。</li>
+</ul>
+<h2>建議（推論）</h2>
+<ul>
+<li>跟你背景的接點：數學最簡單，入門最快；數據驅動的部分會用到訊號處理與迴歸。</li>
+<li>入門第一步：用 Python 寫四個阻力項，輸入一段標準行車循環的速度曲線，算出輪端能量。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#energy-model">電動車能耗模型</a>、<a href="#longitudinal-model">縱向模型（道路阻力）</a></p></details><details id="dir-handling"><summary>方向：操控性能評估與調校</summary><h2>一句話</h2>
+<p>用標準試驗把「開起來的感覺」變成數字，再調整車輛參數去改善。</p>
+<h2>日常在做什麼</h2>
+<p>從來源看，這個方向處理的問題包括：
+- 用穩態試驗量不足轉向梯度（<a href="#s04-wiki-understeer">Wikipedia</a>、<a href="#s09-iso-4138">ISO 4138:2021 穩態迴轉開迴路試驗方法（官方簡介）</a>）。
+- 用轉向階躍、正弦等暫態試驗量響應時間、超越量、增益（<a href="#s08-iso-7401">ISO 7401:2011 側向暫態響應開迴路試驗方法（概覽）</a>）。
+- 輪胎與懸吊供應商用這些試驗評估零件對操控的影響（<a href="#s08-iso-7401">ISO 7401:2011 側向暫態響應開迴路試驗方法（概覽）</a>）。</p>
+<h2>需要的模型</h2>
+<ul>
+<li><a href="#bicycle-model">單車模型（動力學）</a>：算穩態增益與頻率響應，跟試驗對照。</li>
+<li><a href="#understeer-gradient">不足轉向梯度</a>、<a href="#load-transfer">載荷轉移</a>：解釋車子為什麼推頭或甩尾。</li>
+<li><a href="#handling-tests">開迴路操控試驗</a>：試驗本身。</li>
+</ul>
+<h2>建議（推論）</h2>
+<ul>
+<li>跟你背景的接點：頻域試驗就是量轉移函數（訊號處理的系統辨識）。</li>
+<li>入門第一步：用單車模型畫「方向盤角 → 橫擺角速度」的伯德圖，看車速改變時增益與相位怎麼變。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#handling-tests">開迴路操控試驗</a>、<a href="#dir-stability-control">方向：底盤穩定控制（ESC）</a></p></details><details id="dir-path-tracking"><summary>方向：自駕路徑規劃與追蹤</summary><h2>一句話</h2>
+<p>讓車子沿著規劃好的路線走；核心是選一個「夠準又算得動」的模型放進控制器。</p>
+<h2>日常在做什麼</h2>
+<p>從來源看，這個方向處理的問題包括：
+- 選擇控制器裡的預測模型：運動學還是動力學（<a href="#s02-kong-2015">Kong 等人 2015</a>、<a href="#s01-cpm-lecture">慕尼黑聯邦國防大學 CPM 課程</a>）。
+- 設計 MPC 等控制器，並在實車上測追蹤誤差（<a href="#s02-kong-2015">Kong 等人 2015</a>）。
+- 用最少狀態變數的模型設計路徑追蹤控制器（<a href="#s14-nonholonomic-2021">arXiv 2108.02230</a>）。</p>
+<h2>需要的模型</h2>
+<ul>
+<li><a href="#kinematic-bicycle-model">運動學單車模型</a>：低速、規劃常用。</li>
+<li><a href="#bicycle-model">單車模型（動力學）</a>：車速較高時需要。</li>
+<li><a href="#model-validation">模型驗證</a>：多步預測誤差是選模型的依據。</li>
+</ul>
+<h2>建議（推論）</h2>
+<ul>
+<li>跟你背景的接點：MPC 與最佳控制（控制背景）；理論力學背景適合讀 <a href="#s14-nonholonomic-2021">arXiv 2108.02230</a> 的推導。</li>
+<li>入門第一步：用 Python 同時寫運動學與動力學單車模型，餵同一組轉向輸入，在不同車速下比較軌跡差多少。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#s02-kong-2015">Kong 等人 2015</a>、<a href="#dir-stability-control">方向：底盤穩定控制（ESC）</a></p></details><details id="dir-ride-comfort"><summary>方向：懸吊與乘適性</summary><h2>一句話</h2>
+<p>研究路面振動怎麼傳到車身，在「坐得舒服」和「輪胎壓得住地」之間取捨。</p>
+<h2>日常在做什麼</h2>
+<p>從來源看，這個方向處理的問題包括：
+- 設定懸吊剛度與阻尼，平衡舒適度與抓地（<a href="#s12-ribeiro-2026">Ribeiro、Cunha Jr. 2026</a>）。
+- 判斷伸張與壓縮阻尼要不要不一樣（<a href="#s12-ribeiro-2026">Ribeiro、Cunha Jr. 2026</a>）。
+- 用模態觀念分析車身與車輪的振動（<a href="#s03-guiggiani-misconceptions">Guiggiani</a>）。</p>
+<h2>需要的模型</h2>
+<ul>
+<li><a href="#quarter-car-model">四分之一車模型</a>：最基本的乘適性模型。</li>
+</ul>
+<h2>建議（推論）</h2>
+<ul>
+<li>跟你背景的接點：理論力學（多自由度振動）＋訊號處理（路面功率譜、頻域加權）最直接用得上。</li>
+<li>入門第一步：用 Python 寫四分之一車模型，畫「路面 → 車身加速度」的頻率響應，找出兩個共振頻率。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#quarter-car-model">四分之一車模型</a>、<a href="#s12-ribeiro-2026">Ribeiro、Cunha Jr. 2026</a></p></details><details id="dir-stability-control"><summary>方向：底盤穩定控制（ESC）</summary><h2>一句話</h2>
+<p>在車子快要打滑時，用估測和煞車把它拉回來；核心是狀態估測與模型不確定性。</p>
+<h2>日常在做什麼</h2>
+<p>從來源看，這個方向處理的問題包括：
+- 把實測橫擺角速度跟參考模型比較，偏差過大就煞車修正（<a href="#s07-grip-2009">Grip 等人</a>）。
+- 只用量產車感測器估側滑角、路面摩擦與坡度（<a href="#s07-grip-2009">Grip 等人</a>）。
+- 在乾柏油、冰雪等不同路面上驗證估測器（<a href="#s07-grip-2009">Grip 等人</a>）。</p>
+<h2>需要的模型</h2>
+<ul>
+<li><a href="#bicycle-model">單車模型（動力學）</a>：參考模型與觀測器的基礎。</li>
+<li><a href="#slip-angle-cornering-stiffness">輪胎側偏角與側偏剛度</a> 與 <a href="#tire-saturation">輪胎飽和與摩擦圓</a>：線性區與飽和區的差別，就是 ESC 要處理的事。</li>
+<li><a href="#sideslip-angle">車身側滑角</a>：要估的主要狀態。</li>
+</ul>
+<h2>建議（推論）</h2>
+<ul>
+<li>跟你背景的接點：觀測器、卡爾曼濾波（控制＋訊號處理）在這裡是主角。</li>
+<li>入門第一步：用 Python 寫線性單車模型，加一個簡單觀測器估側滑角，再故意把側偏剛度改錯，看估測怎麼偏掉。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#s07-grip-2009">Grip 等人</a>、<a href="#dir-handling">方向：操控性能評估與調校</a></p></details></section><section class="grp"><h3>模型<span>6</span></h3><details id="bicycle-model"><summary>單車模型（動力學）</summary><h2>一句話</h2>
+<p>把四輪車簡化成前後兩輪，用輪胎側向力算側向與橫擺運動；幾乎所有方向的共同主幹。</p>
+<h2>比喻</h2>
+<p>像在冰上推一張有兩個滑輪的板子：輪子指的方向和板子真正走的方向會差一點點，這個「差」產生輪胎側向力，力再決定板子怎麼轉。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>轉動方向盤後，車子的側向速度與橫擺角速度會怎麼變？（<a href="#s01-cpm-lecture">慕尼黑聯邦國防大學 CPM 課程</a>、<a href="#s13-mathworks-bicycle">MathWorks Vehicle Dynamics Blockset</a>）</p>
+<h3>前提與適用範圍</h3>
+<ul>
+<li>取消運動學模型「速度方向等於輪子方向」的假設，用牛頓第二定律與力矩平衡推導（<a href="#s01-cpm-lecture">慕尼黑聯邦國防大學 CPM 課程</a>）。</li>
+<li>常見版本用線性輪胎模型，只在輪胎沒飽和時成立（<a href="#s02-kong-2015">Kong 等人 2015</a>）。</li>
+<li>它代表的是四輪車，不是腳踏車；需要時可以納入載荷轉移與車身側傾（<a href="#s03-guiggiani-misconceptions">Guiggiani</a>）。MATLAB 的單軌區塊則不含側向載荷轉移（<a href="#s13-mathworks-bicycle">MathWorks Vehicle Dynamics Blockset</a>）。</li>
+</ul>
+<h3>參數與取得</h3>
+<p>質量 m、橫擺轉動慣量 Iz、lf、lr、前後輪側偏剛度（<a href="#s02-kong-2015">Kong 等人 2015</a>）。側偏剛度通常最難取得，見 <a href="#slip-angle-cornering-stiffness">輪胎側偏角與側偏剛度</a>。</p>
+<h3>怎麼驗證</h3>
+<p>多步預測誤差比較（<a href="#s02-kong-2015">Kong 等人 2015</a>），或跟操控試驗的實測響應比較（見 <a href="#handling-tests">開迴路操控試驗</a>）。</p>
+<h2>細節</h2>
+<ul>
+<li>比運動學模型準，但更複雜、較難追查錯誤、參數化更費工（<a href="#s01-cpm-lecture">慕尼黑聯邦國防大學 CPM 課程</a>）。</li>
+<li>輪胎模型在車速趨近零時會發散，因為側偏角的分母有車速（<a href="#s02-kong-2015">Kong 等人 2015</a>）。</li>
+<li>也可以完全不用輪胎模型，改用無滑動約束推導（<a href="#s14-nonholonomic-2021">arXiv 2108.02230</a>），這是另一種取捨。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#kinematic-bicycle-model">運動學單車模型</a>、<a href="#slip-angle-cornering-stiffness">輪胎側偏角與側偏剛度</a>、<a href="#understeer-gradient">不足轉向梯度</a>、<a href="#sideslip-angle">車身側滑角</a></p></details><details id="energy-model"><summary>電動車能耗模型</summary><h2>一句話</h2>
+<p>把縱向模型算出的輪端功率，透過動力系統效率換算成電池要出或收多少電。</p>
+<h2>比喻</h2>
+<p>像記帳：輪子要花的錢（克服阻力）由電池付，中間還被馬達、逆變器抽一點手續費；煞車時能把一部分錢賺回來。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>跑一段行程要耗多少電？煞車能回收多少？（<a href="#s10-fiori-2016">Fiori、Ahn、Rakha 2016</a>、<a href="#s11-dimartino-2022">Di Martino、Miraftabzadeh、Longo 2022</a>）</p>
+<h3>前提與適用範圍</h3>
+<ul>
+<li>以功率為基礎的物理模型；也有數據驅動與混合方法（<a href="#s11-dimartino-2022">Di Martino、Miraftabzadeh、Longo 2022</a>）。</li>
+<li>輸入可以只有逐秒車速、加速度、坡度（<a href="#s10-fiori-2016">Fiori、Ahn、Rakha 2016</a>）。</li>
+</ul>
+<h3>參數與取得</h3>
+<p>縱向模型的參數，加上動力系統效率（固定值或隨工作點變化的效率圖）（<a href="#s11-dimartino-2022">Di Martino、Miraftabzadeh、Longo 2022</a>）。</p>
+<h3>怎麼驗證</h3>
+<p>跟實測能耗比較：Fiori 模型平均誤差 5.9%（<a href="#s10-fiori-2016">Fiori、Ahn、Rakha 2016</a>）；回顧中引用的功率模型最大誤差 4%（<a href="#s11-dimartino-2022">Di Martino、Miraftabzadeh、Longo 2022</a>）。兩個數字來自不同模型與數據，不能直接比較。</p>
+<h2>細節</h2>
+<ul>
+<li>再生煞車效率可依瞬時運轉狀態計算，而不是固定值（<a href="#s10-fiori-2016">Fiori、Ahn、Rakha 2016</a>）。</li>
+<li>空調等輔助負載全年約增加 12% 能耗（<a href="#s11-dimartino-2022">Di Martino、Miraftabzadeh、Longo 2022</a>）。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#longitudinal-model">縱向模型（道路阻力）</a>、<a href="#dir-ev-energy">方向：電動車能耗與續航</a></p></details><details id="kinematic-bicycle-model"><summary>運動學單車模型</summary><h2>一句話</h2>
+<p>只用幾何關係描述車子怎麼走，不算力；低速或大半徑轉彎時夠用。</p>
+<h2>比喻</h2>
+<p>像推購物車：輪子往哪指，車就往哪走，不會側滑。你只要知道輪子角度和推的速度，就能畫出軌跡。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>給定車速與前輪轉向角，車子的位置與車頭方向會怎麼變？（<a href="#s01-cpm-lecture">慕尼黑聯邦國防大學 CPM 課程</a>、<a href="#s02-kong-2015">Kong 等人 2015</a>）</p>
+<h3>前提與適用範圍</h3>
+<ul>
+<li>前後輪各併成一輪、只看平面運動、輪胎不受力、輪子的速度方向就是輪子指的方向（<a href="#s01-cpm-lecture">慕尼黑聯邦國防大學 CPM 課程</a>）。</li>
+<li>適用於側向輪胎力小的情況，也就是低速或大轉彎半徑（<a href="#s01-cpm-lecture">慕尼黑聯邦國防大學 CPM 課程</a>）；車速較高時誤差變大（<a href="#s02-kong-2015">Kong 等人 2015</a>）。</li>
+<li>優點：車速為零時也不會發散，適合走走停停（<a href="#s02-kong-2015">Kong 等人 2015</a>）。</li>
+</ul>
+<h3>參數與取得</h3>
+<p>只要重心到前軸距離 lf、到後軸距離 lr（<a href="#s02-kong-2015">Kong 等人 2015</a>），量軸距和前後軸荷重就能算出來。</p>
+<h3>怎麼驗證</h3>
+<p>從實測狀態出發往前預測 N 步，跟定位系統量到的軌跡比較誤差（<a href="#s02-kong-2015">Kong 等人 2015</a>）。</p>
+<h2>細節</h2>
+<ul>
+<li>狀態：位置 (x, y)、車頭方向 ψ、速度 v；輸入：加速度 a、前輪轉向角 δf（<a href="#s02-kong-2015">Kong 等人 2015</a>）。</li>
+<li>車身側滑角 β = tan⁻¹( lr/(lf+lr) · tan δf )（<a href="#s02-kong-2015">Kong 等人 2015</a>）。</li>
+<li>因為路徑二階平滑，常用於路徑規劃（<a href="#s14-nonholonomic-2021">arXiv 2108.02230</a>）。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#bicycle-model">單車模型（動力學）</a>、<a href="#sideslip-angle">車身側滑角</a>、<a href="#dir-path-tracking">方向：自駕路徑規劃與追蹤</a></p></details><details id="longitudinal-model"><summary>縱向模型（道路阻力）</summary><h2>一句話</h2>
+<p>只看車子前進方向：驅動力扣掉各種阻力，決定車子怎麼加減速。</p>
+<h2>比喻</h2>
+<p>像騎腳踏車上坡逆風：你踩的力要同時對抗坡度、風、輪胎滾動，剩下的才拿來加速。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>給定驅動或煞車力，車速會怎麼變？反過來，要跑出某段速度曲線需要多少力與功率？（<a href="#s01-cpm-lecture">慕尼黑聯邦國防大學 CPM 課程</a>、<a href="#s11-dimartino-2022">Di Martino、Miraftabzadeh、Longo 2022</a>）</p>
+<h3>前提與適用範圍</h3>
+<ul>
+<li>只看直線方向，不管轉彎。</li>
+<li>控制用的簡化版把速度寫成一階系統，時間常數約 0.5–0.7 s，用於定速巡航、ACC、車距控制，不適合走走停停（<a href="#s01-cpm-lecture">慕尼黑聯邦國防大學 CPM 課程</a>）。</li>
+</ul>
+<h3>參數與取得</h3>
+<p>質量 m、坡度 θ、滾動阻力係數、空氣密度 ρ、風阻係數 CD（通常用風洞試驗）、迎風面積 A（<a href="#s11-dimartino-2022">Di Martino、Miraftabzadeh、Longo 2022</a>）。</p>
+<h3>怎麼驗證</h3>
+<p>用實測的速度、加速度、坡度當輸入，比較算出的能耗或力與實測值（<a href="#s10-fiori-2016">Fiori、Ahn、Rakha 2016</a>）。</p>
+<h2>細節</h2>
+<ul>
+<li>四個阻力項（<a href="#s11-dimartino-2022">Di Martino、Miraftabzadeh、Longo 2022</a>）：坡度阻力 m·g·sin θ、滾動阻力 kr·m·g·cos θ、慣性力 m·a、空氣阻力 ½·ρ·CD·A·v²。</li>
+<li>輪端功率 = 阻力總和 × 車速（<a href="#s11-dimartino-2022">Di Martino、Miraftabzadeh、Longo 2022</a>）。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#energy-model">電動車能耗模型</a>、<a href="#dir-ev-energy">方向：電動車能耗與續航</a>、<a href="#bicycle-model">單車模型（動力學）</a></p></details><details id="magic-formula"><summary>Magic Formula 輪胎模型</summary><h2>一句話</h2>
+<p>用一條有四個係數的經驗公式，描述輪胎力從線性區一路到飽和的曲線。</p>
+<h2>比喻</h2>
+<p>像擰毛巾：一開始越用力擰出越多水（線性區），擰到某個程度就再也擰不出更多（飽和），甚至手會打滑。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>輪胎在不同滑移率或側偏角下，能產生多大的力？（<a href="#s05-mathworks-magic-formula">MathWorks Simscape</a>、<a href="#s06-tno-mftyre-2013">TNO Schmeitz 2013</a>）</p>
+<h3>前提與適用範圍</h3>
+<p>經驗公式，係數從實測輪胎數據擬合；MATLAB 的縱向區塊忽略輪胎柔度與慣量（<a href="#s05-mathworks-magic-formula">MathWorks Simscape</a>）。</p>
+<h3>參數與取得</h3>
+<p>B（剛度）、C（形狀）、D（峰值）、E（曲率）（<a href="#s05-mathworks-magic-formula">MathWorks Simscape</a>）。MATLAB 文件附有乾、濕柏油與雪地、冰面的典型值。</p>
+<h3>怎麼驗證</h3>
+<p>用輪胎試驗數據擬合後比較曲線；兩份來源都沒有給驗證細節，待補。</p>
+<h2>細節</h2>
+<ul>
+<li>公式：F = D · sin( C · arctan{ Bx − E[ Bx − arctan(Bx) ] } )，x 是滑移率或側偏角（<a href="#s06-tno-mftyre-2013">TNO Schmeitz 2013</a>）；MATLAB 縱向版本再乘上垂直載重 Fz（<a href="#s05-mathworks-magic-formula">MathWorks Simscape</a>）。</li>
+<li>原點附近的斜率由 B·C·D 決定（<a href="#s05-mathworks-magic-formula">MathWorks Simscape</a>、<a href="#s06-tno-mftyre-2013">TNO Schmeitz 2013</a>），這就是線性區的側偏剛度或縱向滑移剛度。</li>
+<li>乾柏油 D = 1、冰面 D = 0.1（<a href="#s05-mathworks-magic-formula">MathWorks Simscape</a>）。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#slip-angle-cornering-stiffness">輪胎側偏角與側偏剛度</a>、<a href="#tire-saturation">輪胎飽和與摩擦圓</a></p></details><details id="quarter-car-model"><summary>四分之一車模型</summary><h2>一句話</h2>
+<p>只取一個車角，用車身和車輪兩個質量加彈簧阻尼，研究路面振動怎麼傳到人身上。</p>
+<h2>比喻</h2>
+<p>像兩顆疊在一起、中間夾彈簧的球：下面那顆（車輪）踩在凹凸的路上，上面那顆（車身）被間接搖晃。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>路面不平時，車身晃多大（舒適）、輪胎還壓不壓得住地（抓地）？（<a href="#s12-ribeiro-2026">Ribeiro、Cunha Jr. 2026</a>）</p>
+<h3>前提與適用範圍</h3>
+<ul>
+<li>二自由度線性系統，有兩個模態，每個模態都同時牽動車身和車輪（<a href="#s03-guiggiani-misconceptions">Guiggiani</a>）。</li>
+<li>只是單一車角，不含俯仰與側傾；阻尼不能隨便忽略（<a href="#s03-guiggiani-misconceptions">Guiggiani</a>）。</li>
+</ul>
+<h3>參數與取得</h3>
+<p>簧上質量 m_s、簧下質量 m_u、懸吊剛度 k_s、阻尼、輪胎剛度 k_t（<a href="#s12-ribeiro-2026">Ribeiro、Cunha Jr. 2026</a>）。</p>
+<h3>怎麼驗證</h3>
+<p>用 ISO 8608 路面譜當輸入，算 ISO 2631 加權車身加速度與輪胎力變異（<a href="#s12-ribeiro-2026">Ribeiro、Cunha Jr. 2026</a>）；這份來源是純模擬，實測驗證待補。</p>
+<h2>細節</h2>
+<ul>
+<li>一般轎車第一模態以車身為主，第二模態以車輪為主（<a href="#s03-guiggiani-misconceptions">Guiggiani</a>）。</li>
+<li>軟懸吊比較舒適但抓地變差，硬懸吊反之（<a href="#s12-ribeiro-2026">Ribeiro、Cunha Jr. 2026</a>）。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#dir-ride-comfort">方向：懸吊與乘適性</a>、<a href="#s12-ribeiro-2026">Ribeiro、Cunha Jr. 2026</a></p></details></section><section class="grp"><h3>概念<span>7</span></h3><details id="handling-tests"><summary>開迴路操控試驗</summary><h2>一句話</h2>
+<p>用標準化的方向盤輸入（繞圓、階躍、正弦）量車子的反應，拿來比較車輛或驗證模型。</p>
+<h2>比喻</h2>
+<p>像醫生用小槌子敲膝蓋：用固定的刺激看反應，就能跟別人比、跟標準比。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>車子的穩態與暫態操控特性各是多少？（<a href="#s08-iso-7401">ISO 7401:2011 側向暫態響應開迴路試驗方法（概覽）</a>、<a href="#s09-iso-4138">ISO 4138:2021 穩態迴轉開迴路試驗方法（官方簡介）</a>）</p>
+<h3>前提與適用範圍</h3>
+<p>開迴路操作不代表一般駕駛情況，但在受控條件下能得到可比較的量測（<a href="#s08-iso-7401">ISO 7401:2011 側向暫態響應開迴路試驗方法（概覽）</a>、<a href="#s09-iso-4138">ISO 4138:2021 穩態迴轉開迴路試驗方法（官方簡介）</a>）。</p>
+<h3>參數與取得</h3>
+<p>必量：方向盤角、側向加速度、橫擺角速度、縱向速度（<a href="#s08-iso-7401">ISO 7401:2011 側向暫態響應開迴路試驗方法（概覽）</a>）。</p>
+<h3>怎麼驗證</h3>
+<p>標準本身就是驗證方法；時域與頻域各至少做一種（<a href="#s08-iso-7401">ISO 7401:2011 側向暫態響應開迴路試驗方法（概覽）</a>）。</p>
+<h2>細節</h2>
+<ul>
+<li>穩態：ISO 4138 穩態迴轉（<a href="#s09-iso-4138">ISO 4138:2021 穩態迴轉開迴路試驗方法（官方簡介）</a>）；維基列出定半徑、定速、定轉向角三種做法（<a href="#s04-wiki-understeer">Wikipedia</a>）。</li>
+<li>暫態：ISO 7401 的轉向階躍、單週期正弦、隨機、脈衝、連續正弦（<a href="#s08-iso-7401">ISO 7401:2011 側向暫態響應開迴路試驗方法（概覽）</a>）。</li>
+<li>頻域指標假設車輛為線性（<a href="#s08-iso-7401">ISO 7401:2011 側向暫態響應開迴路試驗方法（概覽）</a>）。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#understeer-gradient">不足轉向梯度</a>、<a href="#model-validation">模型驗證</a>、<a href="#dir-handling">方向：操控性能評估與調校</a></p></details><details id="load-transfer"><summary>載荷轉移</summary><h2>一句話</h2>
+<p>加速、煞車、轉彎時，四個輪子分到的重量會改變，進而改變每個輪胎的抓地力。</p>
+<h2>比喻</h2>
+<p>像站在公車上：車子煞車時你往前傾，重量壓到腳尖；轉彎時壓到外側的腳。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>轉彎或加減速時，哪個輪子被壓得比較重？這會怎麼影響操控？（<a href="#s04-wiki-understeer">Wikipedia</a>）</p>
+<h3>前提與適用範圍</h3>
+<ul>
+<li>最簡單的單車模型沒有側向載荷轉移（MATLAB 單軌區塊即如此，<a href="#s13-mathworks-bicycle">MathWorks Vehicle Dynamics Blockset</a>），但單車模型本身可以擴充納入（<a href="#s03-guiggiani-misconceptions">Guiggiani</a>）。</li>
+</ul>
+<h3>參數與取得</h3>
+<p>知識庫目前沒有載荷轉移的計算式與所需參數的可靠來源（已記進 <span class="off">待辦</span>）。</p>
+<h3>怎麼驗證</h3>
+<p>目前來源未說明。</p>
+<h2>細節</h2>
+<ul>
+<li>側向載荷轉移是影響不足轉向梯度的因素之一（<a href="#s04-wiki-understeer">Wikipedia</a>）。</li>
+<li>有文獻的右前輪載荷轉移式含縱向 × 側向加速度的乘積項，Guiggiani 認為這代表假設不一致（<a href="#s03-guiggiani-misconceptions">Guiggiani</a>）。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#understeer-gradient">不足轉向梯度</a>、<a href="#bicycle-model">單車模型（動力學）</a>、<a href="#dir-handling">方向：操控性能評估與調校</a></p></details><details id="model-validation"><summary>模型驗證</summary><h2>一句話</h2>
+<p>拿模型的預測跟可信的數據比，確認模型在你要用的範圍內夠準。</p>
+<h2>比喻</h2>
+<p>像校正體重計：放上已知重量的砝碼，看讀數差多少。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>我的模型可信嗎？在哪些條件下可信？（<a href="#s01-cpm-lecture">慕尼黑聯邦國防大學 CPM 課程</a>）</p>
+<h3>前提與適用範圍</h3>
+<p>驗證只對測試涵蓋的範圍有效；例如在中低速驗證的結論，不能外推到高速（<a href="#s02-kong-2015">Kong 等人 2015</a>）。</p>
+<h3>參數與取得</h3>
+<p>數據來源可以是多體模型、較詳細的模擬軟體、實驗室或實車（<a href="#s01-cpm-lecture">慕尼黑聯邦國防大學 CPM 課程</a>）；真值感測器例如差分 GPS／IMU（<a href="#s02-kong-2015">Kong 等人 2015</a>）、光學相關感測器（<a href="#s07-grip-2009">Grip 等人</a>）。</p>
+<h3>怎麼驗證</h3>
+<ul>
+<li>多步預測誤差（<a href="#s02-kong-2015">Kong 等人 2015</a>）。</li>
+<li>標準操控試驗的時域與頻域指標（<a href="#s08-iso-7401">ISO 7401:2011 側向暫態響應開迴路試驗方法（概覽）</a>）。</li>
+<li>多種路面與工況（乾柏油、冰雪）（<a href="#s07-grip-2009">Grip 等人</a>）。</li>
+</ul>
+<h2>細節</h2>
+<ul>
+<li>建模步驟的最後一步就是驗證：目標 → 假設 → 文字描述 → 方塊圖 → 方程式 → 驗證（<a href="#s01-cpm-lecture">慕尼黑聯邦國防大學 CPM 課程</a>）。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#handling-tests">開迴路操控試驗</a>、<a href="#bicycle-model">單車模型（動力學）</a></p></details><details id="sideslip-angle"><summary>車身側滑角</summary><h2>一句話</h2>
+<p>車頭指的方向和車子真正前進方向之間的夾角；穩定控制想知道它，卻很難量。</p>
+<h2>比喻</h2>
+<p>像螃蟹走路：身體朝前，腳卻往斜前方走；斜多少就是側滑角。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>車子現在有沒有在「斜著走」、斜多少？（<a href="#s07-grip-2009">Grip 等人</a>）</p>
+<h3>前提與適用範圍</h3>
+<p>一般駕駛時很小（約 2 度以下）（<a href="#s07-grip-2009">Grip 等人</a>）。</p>
+<h3>參數與取得</h3>
+<ul>
+<li>量產車沒有直接量測，因為需要昂貴的光學感測器（<a href="#s07-grip-2009">Grip 等人</a>）。</li>
+<li>在 ISO 7401 中是選量項目，不是必量（<a href="#s08-iso-7401">ISO 7401:2011 側向暫態響應開迴路試驗方法（概覽）</a>）。</li>
+<li>模型中的算法：β = Vy / Vx（<a href="#s13-mathworks-bicycle">MathWorks Vehicle Dynamics Blockset</a>）；運動學模型 β = tan⁻¹( lr/(lf+lr) · tan δf )（<a href="#s02-kong-2015">Kong 等人 2015</a>）。</li>
+</ul>
+<h3>怎麼驗證</h3>
+<p>用光學相關感測器當真值，比較估測值（<a href="#s07-grip-2009">Grip 等人</a>）。</p>
+<h2>細節</h2>
+<ul>
+<li>估測方法：直接積分（怕漂移）、線性模型觀測器（正常駕駛好用，大滑移失準）、非線性觀測器或 EKF（<a href="#s07-grip-2009">Grip 等人</a>）。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#dir-stability-control">方向：底盤穩定控制（ESC）</a>、<a href="#bicycle-model">單車模型（動力學）</a>、<a href="#kinematic-bicycle-model">運動學單車模型</a></p></details><details id="slip-angle-cornering-stiffness"><summary>輪胎側偏角與側偏剛度</summary><h2>一句話</h2>
+<p>輪胎指的方向和實際走的方向差一個角度，小角度時側向力和這個角度成正比。</p>
+<h2>比喻</h2>
+<p>像斜著推一塊橡皮擦：推的方向和它滑的方向不一樣，橡皮擦會「扭」一下產生阻力；角度越大，阻力越大，直到它整個滑走。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>轉彎時輪胎的側向力從哪裡來、有多大？（<a href="#s02-kong-2015">Kong 等人 2015</a>、<a href="#s13-mathworks-bicycle">MathWorks Vehicle Dynamics Blockset</a>）</p>
+<h3>前提與適用範圍</h3>
+<p>線性關係（側向力 = −側偏剛度 × 側偏角）只在線性區成立，超過就飽和（<a href="#s07-grip-2009">Grip 等人</a>）。</p>
+<h3>參數與取得</h3>
+<p>側偏剛度是單車模型的關鍵參數（<a href="#s02-kong-2015">Kong 等人 2015</a>）。可以從輪胎曲線原點附近的斜率取得（<a href="#s05-mathworks-magic-formula">MathWorks Simscape</a> 的縱向版本對應為 B·C·D·Fz）。</p>
+<h3>怎麼驗證</h3>
+<p>兩份來源都沒說明怎麼量側偏剛度，待補（已記進 <span class="off">待辦</span>）。</p>
+<h2>細節</h2>
+<ul>
+<li>側偏角的計算式分母有車速，車速趨近零時會發散（<a href="#s02-kong-2015">Kong 等人 2015</a>）。</li>
+<li>MATLAB 的單車區塊用的就是線性側偏剛度（<a href="#s13-mathworks-bicycle">MathWorks Vehicle Dynamics Blockset</a>）。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#tire-saturation">輪胎飽和與摩擦圓</a>、<a href="#magic-formula">Magic Formula 輪胎模型</a>、<a href="#bicycle-model">單車模型（動力學）</a></p></details><details id="tire-saturation"><summary>輪胎飽和與摩擦圓</summary><h2>一句話</h2>
+<p>輪胎能出的力有上限，縱向和側向共用這個上限；到頂之後線性模型就失效。</p>
+<h2>比喻</h2>
+<p>像一個人雙手提東西：力氣總量固定，左手（煞車）提得多，右手（轉彎）就提得少。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>為什麼車子在極限時會突然推頭或甩尾？（<a href="#s07-grip-2009">Grip 等人</a>）</p>
+<h3>前提與適用範圍</h3>
+<ul>
+<li>摩擦圓是好的近似，因為縱向與側向的峰值力幾乎相同（<a href="#s01-cpm-lecture">慕尼黑聯邦國防大學 CPM 課程</a>）。</li>
+<li>低摩擦路面（冰）會更早飽和（<a href="#s07-grip-2009">Grip 等人</a>）。</li>
+</ul>
+<h3>參數與取得</h3>
+<p>路面摩擦係數通常未知，要估測；而且低摩擦和路面坡度很難分辨（<a href="#s07-grip-2009">Grip 等人</a>）。Magic Formula 的峰值係數 D 在乾柏油為 1、冰面為 0.1（<a href="#s05-mathworks-magic-formula">MathWorks Simscape</a>）。</p>
+<h3>怎麼驗證</h3>
+<p>在低摩擦路面（冰雪湖面）做大側滑角試驗（<a href="#s07-grip-2009">Grip 等人</a>）。</p>
+<h2>細節</h2>
+<ul>
+<li>線性輪胎力模型超過線性區就飽和，可能造成不足或過度轉向（<a href="#s07-grip-2009">Grip 等人</a>）。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#slip-angle-cornering-stiffness">輪胎側偏角與側偏剛度</a>、<a href="#magic-formula">Magic Formula 輪胎模型</a>、<a href="#dir-stability-control">方向：底盤穩定控制（ESC）</a></p></details><details id="understeer-gradient"><summary>不足轉向梯度</summary><h2>一句話</h2>
+<p>轉彎越快（側向加速度越大），需要多打多少方向盤；用來描述車子推頭或甩尾的傾向。</p>
+<h2>比喻</h2>
+<p>像推一台越推越重的購物車：彎道越急，你越要多轉一點把手，車才跟得上；多轉的量隨急度增加多快，就是這個梯度。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>車子的穩態操控是不足轉向、中性還是過度轉向？（<a href="#s04-wiki-understeer">Wikipedia</a>）</p>
+<h3>前提與適用範圍</h3>
+<p>穩態、平路；報告時要同時寫試驗方法、車速、側向加速度（<a href="#s04-wiki-understeer">Wikipedia</a>）。</p>
+<h3>參數與取得</h3>
+<p>受輪胎側偏剛度、側向載荷轉移、重量分配、轉向系統柔度等影響（<a href="#s04-wiki-understeer">Wikipedia</a>）。用重量分配與側偏剛度計算的公式，目前知識庫還沒有可靠來源（已記進 <span class="off">待辦</span>）。</p>
+<h3>怎麼驗證</h3>
+<p>穩態迴轉試驗：定半徑、定速、定轉向角三種（<a href="#s04-wiki-understeer">Wikipedia</a>）；正式規範見 ISO 4138（<a href="#s09-iso-4138">ISO 4138:2021 穩態迴轉開迴路試驗方法（官方簡介）</a>，只讀到簡介）。</p>
+<h2>細節</h2>
+<ul>
+<li>定義（SAE J670）：不足轉向角對側向加速度的變化率，單位 deg/g；正值為不足轉向，負值為過度轉向（<a href="#s04-wiki-understeer">Wikipedia</a>）。</li>
+<li>特徵車速：不足轉向車需要兩倍 Ackermann 轉向角的車速；臨界車速：過度轉向車側向加速度增益變無限大的車速（<a href="#s04-wiki-understeer">Wikipedia</a>）。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#handling-tests">開迴路操控試驗</a>、<a href="#load-transfer">載荷轉移</a>、<a href="#dir-handling">方向：操控性能評估與調校</a></p></details></section><section class="grp"><h3>來源<span>14</span></h3><details id="s01-cpm-lecture"><summary>慕尼黑聯邦國防大學 CPM 課程〈Vehicle Models〉講義</summary><p class="meta">讀了什麼：全文摘要　·　<a href="https://cpm.lrt.unibw.de/wp-content/uploads/2026/06/02_Vehicle-Models.pdf">原始連結</a></p><h2>一句話</h2>
+<p>從縱向、質點、運動學單車到多體模型的分層，以及各層適合的用途。</p>
+<h2>讀了什麼</h2>
+<p>全文摘要：工具讀了投影片抽出的文字（2025/2026 冬季學期版），很多公式符號在抽取時遺失，只剩文字描述。作者 Bassam Alrifaee。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>做自駕控制時，該選哪一層車輛模型？每一層的假設是什麼？</p>
+<h3>前提與適用範圍</h3>
+<p>課程以自駕車的控制與規劃為主，不談懸吊與乘適性。</p>
+<h3>參數與取得</h3>
+<p>運動學模型只要軸距、重心到前後軸的距離；單車與多體模型還要質量、轉動慣量、輪胎特性，講義沒有逐一列出。</p>
+<h3>怎麼驗證</h3>
+<p>用多體模型、較詳細的模擬軟體、實驗室或實車的數據來辨識參數並驗證。</p>
+<h2>原文重點</h2>
+<ul>
+<li>縱向模型：速度的一階微分方程，時間常數約 0.5–0.7 s；用於定速巡航、ACC、車距控制，不適合走走停停。</li>
+<li>運動學單車模型的假設：重心高度為零（只看平面運動）、前後各併成一輪、忽略滾動阻力與空氣阻力、只有前輪轉向、輪胎不受力、前後輪的速度方向與輪子方向一致。</li>
+<li>運動學單車模型適用於側向輪胎力小的情況，也就是低速或大轉彎半徑。</li>
+<li>單車模型取消「速度方向與輪子一致」這條假設，用牛頓第二定律與力矩平衡推導；比較準，但參數化比較費工。</li>
+<li>多體模型取消大部分假設，拿來當參考或模擬用，不拿來設計控制器。</li>
+<li>建模步驟：目標 → 假設 → 文字描述 → 方塊圖 → 方程式 → 驗證。</li>
+<li>摩擦圓（Kamm circle）是好的近似，因為縱向與側向的峰值輪胎力幾乎相同。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>這份講義等於一張「模型選擇表」，可以直接當作方向地圖共同主幹的骨架。</li>
+<li>建模步驟裡的「方塊圖」跟控制課的系統方塊圖是同一種思考方式，對有控制背景的人很好接。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#kinematic-bicycle-model">運動學單車模型</a>、<a href="#bicycle-model">單車模型（動力學）</a>、<a href="#longitudinal-model">縱向模型（道路阻力）</a>、<a href="#model-validation">模型驗證</a>、<a href="#tire-saturation">輪胎飽和與摩擦圓</a></p></details><details id="s02-kong-2015"><summary>Kong 等人 2015〈Kinematic and Dynamic Vehicle Models for Autonomous Driving Control Design〉</summary><p class="meta">讀了什麼：全文摘要　·　<a href="https://nuhuo08.github.io/control/IV_KinematicMPC_jason.pdf">原始連結</a></p><h2>一句話</h2>
+<p>簡單的運動學單車模型，在中低速時預測得跟有輪胎模型的動力學模型差不多準。</p>
+<h2>讀了什麼</h2>
+<p>全文摘要：工具讀了全文 PDF（IEEE IV 2015 會議論文，作者 Kong、Pfeiffer、Schildbach、Borrelli）。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>運動學單車模型能不能取代動力學單車模型，當作 MPC（模型預測控制）裡的預測模型？</p>
+<h3>前提與適用範圍</h3>
+<p>測試平均車速 13.8 m/s、最高 17.1 m/s 的蜿蜒賽道；結論只適用於中低速。</p>
+<h3>參數與取得</h3>
+<p>運動學模型只要 lf、lr（重心到前後軸距離）；動力學模型還要質量 m、橫擺轉動慣量 Iz、前後輪側偏剛度。論文只公布了 lf = 1.105 m、lr = 1.738 m。</p>
+<h3>怎麼驗證</h3>
+<p>從實測狀態出發、套用實測輸入，往前預測 N 步，再跟差分 GPS／IMU 量到的位置比較。</p>
+<h2>原文重點</h2>
+<ul>
+<li>運動學模型的車身側滑角 β = tan⁻¹( lr/(lf+lr) · tan δf )，只有前輪轉向。</li>
+<li>動力學模型用線性輪胎模型：側向力 = −側偏剛度 × 輪胎側偏角。</li>
+<li>輪胎模型算側偏角時，分母有車速；車速趨近零時會發散，所以同一個控制器不能用在走走停停。</li>
+<li>4 步（800 ms）預測誤差：運動學模型 100 ms 離散為 0.40 m，200 ms 離散為 0.33 m；線性輪胎模型 100 ms 離散為 0.27 m。</li>
+<li>前兩步兩種模型幾乎一樣；第 3、4 步運動學模型（100 ms）的平均誤差分別多 30% 與 48%。</li>
+<li>車速較高時側向力增加、輪胎側偏與不足轉向變明顯，運動學模型誤差變大；作者建議高速改用有輪胎模型的控制器。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>「模型越複雜越好」不成立：要看用途和車速。這是自駕路徑追蹤方向最基本的判斷。</li>
+<li>驗證方法（從實測狀態出發、比較 N 步預測誤差）可以直接套到自己寫的模型上。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#kinematic-bicycle-model">運動學單車模型</a>、<a href="#bicycle-model">單車模型（動力學）</a>、<a href="#slip-angle-cornering-stiffness">輪胎側偏角與側偏剛度</a>、<a href="#model-validation">模型驗證</a>、<a href="#dir-path-tracking">方向：自駕路徑規劃與追蹤</a></p></details><details id="s03-guiggiani-misconceptions"><summary>Guiggiani〈On Common Misconceptions in Classical Vehicle Dynamics〉</summary><p class="meta">讀了什麼：全文摘要　·　<a href="https://arxiv.org/pdf/2604.22815">原始連結</a></p><h2>一句話</h2>
+<p>很多教科書說法只在穩態或簡化條件下成立，用超出範圍就會錯。</p>
+<h2>讀了什麼</h2>
+<p>全文摘要：工具讀了 arXiv 全文（作者 Massimo Guiggiani，比薩大學；arXiv 編號 2604 表示 2026 年 4 月上傳）。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>古典車輛動力學裡哪些常見說法是錯的或只在特定條件下成立？</p>
+<h3>前提與適用範圍</h3>
+<p>針對操控（平面運動）與乘適性（垂直振動）的經典模型，不否定模型本身。</p>
+<h3>參數與取得</h3>
+<p>本文是觀念整理，不涉及具體參數。</p>
+<h3>怎麼驗證</h3>
+<p>以力學推導與反例說明，不是實驗論文。</p>
+<h2>原文重點</h2>
+<ul>
+<li>單車模型代表的是四輪車的簡化圖示，不是真的腳踏車；它可以納入側向載荷轉移、車身側傾、前束、外傾、側傾轉向。</li>
+<li>車身座標下的加速度是運動學恆等式：側向加速度 = 前進速度 × 橫擺角速度 + 側向速度的變化率。</li>
+<li>橫擺角速度只有一個，與參考點無關。</li>
+<li>四分之一車模型是二自由度線性系統，有兩個模態，每個模態都同時牽動兩個自由度；一般轎車第一模態以簧上質量為主，第二模態以簧下質量為主。</li>
+<li>阻尼不能忽略；只有阻尼與剛度比例在前後軸相同時，無阻尼分析才有意義。</li>
+<li>結論：很多矛盾來自把穩態或簡化的詮釋用到有效範圍之外，要把運動學與動力學分開，並清楚寫出每個模型的假設。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>對新手最有用的提醒：每學一個模型，都先寫下它的假設，這正是本 wiki「四問題」裡「前提與適用範圍」那一格。</li>
+<li>「兩個自由度、兩個模態、都互相牽動」跟振動學的模態分析一致，理論力學背景可以直接接上。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#bicycle-model">單車模型（動力學）</a>、<a href="#load-transfer">載荷轉移</a>、<a href="#quarter-car-model">四分之一車模型</a></p></details><details id="s04-wiki-understeer"><summary>Wikipedia〈Understeer and oversteer〉</summary><p class="meta">讀了什麼：全文摘要　·　<a href="https://en.wikipedia.org/wiki/Understeer_and_oversteer">原始連結</a></p><h2>一句話</h2>
+<p>用 SAE J670 定義不足轉向梯度，並列出量測它的三種穩態試驗。</p>
+<h2>讀了什麼</h2>
+<p>全文摘要：工具讀了英文維基條目。維基屬二手整理，定義部分引用 SAE J670。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>怎麼用一個數字描述車子是「推頭」（不足轉向）還是「甩尾」（過度轉向）？</p>
+<h3>前提與適用範圍</h3>
+<p>穩態、平路；報告數值時必須同時註明試驗方法、車速與側向加速度。</p>
+<h3>參數與取得</h3>
+<p>影響不足轉向梯度的因素：輪胎側偏剛度、外傾推力、側向力造成的柔度轉向、回正力矩、側向載荷轉移、轉向系統柔度、重量分配。</p>
+<h3>怎麼驗證</h3>
+<p>三種試驗：定半徑（改變車速重複）、定速（改變轉向角重複）、定轉向角（改變車速重複）。ISO 有正式規範。</p>
+<h2>原文重點</h2>
+<ul>
+<li>不足轉向角：穩態時在路輪（不是方向盤）上，超過 Ackermann 轉向角所需的額外轉向量。</li>
+<li>不足轉向梯度 U：不足轉向角對側向加速度的變化率。U &gt; 0 為不足轉向，U &lt; 0 為過度轉向，U = 0 為中性轉向。單位 deg/g。</li>
+<li>特徵車速：不足轉向車需要兩倍 Ackermann 轉向角的車速。</li>
+<li>臨界車速：過度轉向車的側向加速度增益變成無限大的車速。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>不足轉向梯度可以看成「方向盤到側向加速度」這個系統的穩態增益如何隨工況改變，跟控制背景直接相通。</li>
+<li>本頁沒有給出用重量分配與側偏剛度算 U 的公式，之後要從教科書或講義補一個可靠出處（已記進 <span class="off">待辦</span>）。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#understeer-gradient">不足轉向梯度</a>、<a href="#handling-tests">開迴路操控試驗</a>、<a href="#load-transfer">載荷轉移</a></p></details><details id="s05-mathworks-magic-formula"><summary>MathWorks Simscape〈Tire-Road Interaction (Magic Formula)〉文件</summary><p class="meta">讀了什麼：全文摘要　·　<a href="https://www.mathworks.com/help/sdl/ref/tireroadinteractionmagicformula.html">原始連結</a></p><h2>一句話</h2>
+<p>用 B、C、D、E 四個係數擬合輪胎縱向力隨滑移率的變化，並給出不同路面的典型值。</p>
+<h2>讀了什麼</h2>
+<p>全文摘要：工具讀了 MathWorks Simscape Driveline 的區塊說明頁。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>輪胎在不同滑移下能產生多大的縱向力？</p>
+<h3>前提與適用範圍</h3>
+<p>這個區塊只處理縱向運動，忽略輪胎柔度與慣量，也不處理外傾、轉彎與側向運動。</p>
+<h3>參數與取得</h3>
+<p>B（剛度）、C（形狀）、D（峰值）、E（曲率）；由實測輪胎數據擬合，文件附有典型路面的係數。</p>
+<h3>怎麼驗證</h3>
+<p>文件未說明驗證方式；係數來自經驗輪胎數據。</p>
+<h2>原文重點</h2>
+<ul>
+<li>公式：Fx = Fz · D · sin( C · arctan{ Bκ − E[ Bκ − arctan(Bκ) ] } )，κ 為滑移率。</li>
+<li>典型係數（B, C, D, E）：乾柏油 (10, 1.9, 1, 0.97)、濕柏油 (12, 2.3, 0.82, 1)、雪地 (5, 2, 0.3, 1)、冰面 (4, 2, 0.1, 1)。</li>
+<li>滑移率 κ = 0 處的斜率為 B·C·D·Fz。</li>
+<li>車輪鎖死滑動時 κ = −1，純滾動時 κ = 0。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>D 大致就是路面摩擦係數的角色：冰面只有乾柏油的十分之一。</li>
+<li>這個區塊只有縱向；做側向（轉彎）要用同一形式的公式，輸入改成側偏角，參數另外擬合。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#magic-formula">Magic Formula 輪胎模型</a>、<a href="#tire-saturation">輪胎飽和與摩擦圓</a>、<a href="#slip-angle-cornering-stiffness">輪胎側偏角與側偏剛度</a></p></details><details id="s06-tno-mftyre-2013"><summary>TNO Schmeitz 2013〈MF-Tyre/MF-Swift〉簡報</summary><p class="meta">讀了什麼：搜尋摘錄　·　<a href="https://publications.tno.nl/publication/34606988/ORSVMS/schmeitz-2013-mftyre-presentatie.pdf">原始連結</a></p><h2>一句話</h2>
+<p>說明 Magic Formula 每個係數控制曲線的哪個特徵，以及它的由來。</p>
+<h2>讀了什麼</h2>
+<p>搜尋摘錄：只看到搜尋結果中的投影片片段，沒有讀全文。作者 Antoine Schmeitz（TNO）。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>Magic Formula 的形狀從哪來、每個係數各管什麼？</p>
+<h3>前提與適用範圍</h3>
+<p>片段未說明。</p>
+<h3>參數與取得</h3>
+<p>B 剛度因子、C 形狀因子、D 峰值因子、E 曲率因子，另有水平與垂直偏移 SH、SV。</p>
+<h3>怎麼驗證</h3>
+<p>片段未說明。</p>
+<h2>原文重點</h2>
+<ul>
+<li>公式形式：f = D sin[ C arctan{ Bx − E( Bx − arctan(Bx) ) } ]，輸入 x 可以是側偏角或滑移率。</li>
+<li>C 決定 x 很大時的極限值；B·C·D 決定原點附近的斜率；B、E、C 決定峰值位置。</li>
+<li>最早的版本由 Volvo 的 Egbert Bakker 與 Pacejka 教授（台夫特理工大學）發展。</li>
+<li>簡報範例參數：B = 8、C = 1.5、D = 5500、E = −2。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>「原點斜率 = B·C·D」跟 <a href="#s05-mathworks-magic-formula">MathWorks Simscape</a> 的說法一致（後者再乘上 Fz），兩份來源互相印證。</li>
+<li>本來源只是片段，不能單獨支撐任何核心說法。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#magic-formula">Magic Formula 輪胎模型</a>、<a href="#s05-mathworks-magic-formula">MathWorks Simscape</a></p></details><details id="s07-grip-2009"><summary>Grip 等人〈Vehicle Sideslip Estimation〉IEEE Control Systems Magazine</summary><p class="meta">讀了什麼：全文摘要　·　<a href="https://www-robotics.jpl.nasa.gov/media/documents/Grip_CSM2009.pdf">原始連結</a></p><h2>一句話</h2>
+<p>量產車量不到側滑角，只能從 ESC 感測器估；接近抓地極限時線性模型會失準。</p>
+<h2>讀了什麼</h2>
+<p>全文摘要：工具讀了全文 PDF（作者 Grip、Imsland、Johansen、Kalkkuhl、Suissa；檔名標示 2009，內文最新參考文獻為 2008 年）。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>只用量產車上的感測器，能不能可靠估出車身側滑角？</p>
+<h3>前提與適用範圍</h3>
+<p>感測器限定 ESC 標準配備：方向盤角、輪速、側向加速度、橫擺角速度（本文另加縱向加速度）；不假設有 GPS。</p>
+<h3>參數與取得</h3>
+<p>非線性輪胎—路面摩擦模型、摩擦比例參數；路面摩擦與坡度（側傾角）通常未知，要一起估。</p>
+<h3>怎麼驗證</h3>
+<p>後輪驅動轎車，用光學相關感測器當真值，在乾柏油、冰雪湖面、積雪山路測試，並和擴展卡爾曼濾波器（EKF）比較。</p>
+<h2>原文重點</h2>
+<ul>
+<li>目前 ESC 是把橫擺角速度跟參考模型比較，偏差過大就煞車修正。</li>
+<li>一般駕駛時側滑角很小（約 2 度以下），用靜態或簡單線性模型就估得好；接近輪胎抓地極限時，側滑角與量測量之間的關係會失效。</li>
+<li>直接積分運動學方程式對感測器偏差與漂移很敏感，只能撐很短的時間。</li>
+<li>線性輪胎力模型只在線性區成立，超過就飽和；低摩擦路面（冰）會更早飽和。</li>
+<li>低摩擦和非零坡度很難分辨；只有側向運動被充分激發時，摩擦參數才辨識得出來。</li>
+<li>結果：乾柏油 200 km/h 轉向階躍誤差約 0.3 度；120 km/h ISO 雙移線誤差約 1.4 度；冰雪湖面側滑角到約 ±40 度時，大部分時間誤差小於 3 度。</li>
+<li>本文的非線性觀測器表現與 EKF 相當，執行時間約三分之一。</li>
+<li>作者估計要穩定做到誤差 1 度以下，需要比 ESC 標準配備更好的感測器。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>這篇把「單車模型 → 輪胎飽和 → 狀態估測 → 穩定控制」串成一條線，是底盤控制方向的代表性入門讀物。</li>
+<li>對有控制與訊號處理背景的人，這個方向的核心其實是「觀測器設計 + 模型不確定性」，背景直接可用。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#sideslip-angle">車身側滑角</a>、<a href="#tire-saturation">輪胎飽和與摩擦圓</a>、<a href="#slip-angle-cornering-stiffness">輪胎側偏角與側偏剛度</a>、<a href="#model-validation">模型驗證</a>、<a href="#dir-stability-control">方向：底盤穩定控制（ESC）</a></p></details><details id="s08-iso-7401"><summary>ISO 7401:2011 側向暫態響應開迴路試驗方法（概覽）</summary><p class="meta">讀了什麼：摘要頁　·　<a href="https://standards.iteh.ai/catalog/standards/iso/a1f9fdfd-8c82-4209-8d6a-f5dc0717bf00/iso-7401-2011">原始連結</a></p><h2>一句話</h2>
+<p>規定用轉向階躍、正弦等開迴路輸入，量測車子側向暫態響應的方法。</p>
+<h2>讀了什麼</h2>
+<p>摘要頁：只讀到標準目錄網站的概覽，沒有讀標準全文（全文需購買）。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>方向盤突然轉動時，車子的側向加速度與橫擺角速度多快、多準地跟上？</p>
+<h3>前提與適用範圍</h3>
+<p>轎車（依 ISO 3833 定義）與輕型卡車；標準自己說明這些操作不代表一般駕駛情況。</p>
+<h3>參數與取得</h3>
+<p>必量：方向盤角、側向加速度、橫擺角速度、縱向速度。選量：側傾角、側滑角、側向速度、方向盤力矩。</p>
+<h3>怎麼驗證</h3>
+<p>標準本身就是驗證方法；時域與頻域各至少做一種。</p>
+<h2>原文重點</h2>
+<ul>
+<li>時域試驗：轉向階躍、單週期正弦。頻域試驗：隨機（偽隨機）輸入、脈衝輸入、連續正弦。</li>
+<li>時域指標：響應時間（從轉向變化完成 50% 起算，到達新穩態值 90% 的時間）、峰值響應時間、超越量、增益。</li>
+<li>頻域指標：側向加速度與橫擺角速度相對方向盤角的振幅與相位；這部分假設車輛為線性。</li>
+<li>標準提醒：要把這些結果連到避免事故，需先證明與事故統計有相關。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>頻域試驗等於在實車上量「方向盤 → 橫擺角速度」的轉移函數，跟訊號處理的系統辨識一模一樣。</li>
+<li>單車模型算出的頻率響應，可以直接拿來跟這類試驗比對。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#handling-tests">開迴路操控試驗</a>、<a href="#model-validation">模型驗證</a>、<a href="#sideslip-angle">車身側滑角</a></p></details><details id="s09-iso-4138"><summary>ISO 4138:2021 穩態迴轉開迴路試驗方法（官方簡介）</summary><p class="meta">讀了什麼：摘要頁　·　<a href="https://committee.iso.org/standard/81710.html">原始連結</a></p><h2>一句話</h2>
+<p>規定量測轎車與輕型卡車穩態迴轉行為的開迴路試驗方法。</p>
+<h2>讀了什麼</h2>
+<p>摘要頁：只讀到 ISO 官網的標準簡介（第 5 版，2021 年 9 月出版），沒有讀全文。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>車子在穩定繞圓時的操控特性如何？</p>
+<h3>前提與適用範圍</h3>
+<p>轎車（依 ISO 3833 定義）與輕型卡車；開迴路操作不代表真實駕駛情況，但在嚴格控制的條件下可得到穩態行為的量測值。</p>
+<h3>參數與取得</h3>
+<p>簡介未列出量測變數（全文才有）。</p>
+<h3>怎麼驗證</h3>
+<p>標準本身就是驗證方法。</p>
+<h2>原文重點</h2>
+<ul>
+<li>穩態迴轉行為是構成車輛動力學與道路抓地性能的因素之一。</li>
+<li>現行版本為 ISO 4138:2021（第 5 版）；2012 年第 4 版已廢止。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>維基說量測不足轉向梯度的三種穩態試驗由 ISO 正式規範（<a href="#s04-wiki-understeer">Wikipedia</a>），對應的應該就是這份標準；但本頁只讀到簡介，這點標為推論，待讀全文確認。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#handling-tests">開迴路操控試驗</a>、<a href="#understeer-gradient">不足轉向梯度</a></p></details><details id="s10-fiori-2016"><summary>Fiori、Ahn、Rakha 2016〈Power-based electric vehicle energy consumption model〉</summary><p class="meta">讀了什麼：摘要頁　·　<a href="https://econpapers.repec.org/RePEc:eee:appene:v:168:y:2016:i:c:p:257-268">原始連結</a></p><h2>一句話</h2>
+<p>只用逐秒的車速、加速度和道路坡度，就能估出電動車瞬時能耗與回收能量。</p>
+<h2>讀了什麼</h2>
+<p>摘要頁：只讀到論文摘要（Applied Energy 第 168 卷，2016）；全文在期刊網站，可能需權限。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>能不能用簡單、即時算得動的模型，估電動車的瞬時能耗，支援節能駕駛與節能路徑規劃？</p>
+<h3>前提與適用範圍</h3>
+<p>輸入只有速度、加速度、坡度；適用於車內系統、手機節能駕駛、路徑規劃與交通模擬。</p>
+<h3>參數與取得</h3>
+<p>摘要提到模型可用公開的電動車數據校準；細節要看全文。</p>
+<h3>怎麼驗證</h3>
+<p>和實測數據比較，平均誤差 5.9%（摘要未說明是哪一組數據）。</p>
+<h2>原文重點</h2>
+<ul>
+<li>模型根據瞬時運轉變數計算再生煞車效率，而不是用固定值或只跟平均車速有關的係數。</li>
+<li>電動車在市區回收的能量比高速公路多。</li>
+<li>暖氣與空調會明顯降低效率與續航。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>這個方向的建模重點在縱向：車子怎麼加減速、阻力多大、能量怎麼在電池和輪子之間流動，幾乎不碰轉彎。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#energy-model">電動車能耗模型</a>、<a href="#longitudinal-model">縱向模型（道路阻力）</a>、<a href="#dir-ev-energy">方向：電動車能耗與續航</a></p></details><details id="s11-dimartino-2022"><summary>Di Martino、Miraftabzadeh、Longo 2022〈Strategies for the Modelisation of Electric Vehicle Energy Consumption: A Review〉</summary><p class="meta">讀了什麼：全文摘要　·　<a href="https://re.public.polimi.it/retrieve/918d4773-84ae-460a-b88c-7f5b7516a03f/11311-1234008_Longo.pdf">原始連結</a></p><h2>一句話</h2>
+<p>整理電動車能耗的三類建模方法，並列出道路阻力的四個基本項。</p>
+<h2>讀了什麼</h2>
+<p>全文摘要：工具讀了全文 PDF（Energies 第 15 卷，2022，米蘭理工大學）。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>估電動車能耗有哪些建模策略？各自用在哪？</p>
+<h3>前提與適用範圍</h3>
+<p>回顧文章，涵蓋物理模型、數據驅動、混合方法。</p>
+<h3>參數與取得</h3>
+<p>質量 m、坡度 θ、滾動阻力係數、空氣密度 ρ、風阻係數 CD（通常用風洞試驗取得）、迎風面積 A、動力系統效率（固定值或隨工作點變化的效率圖）。</p>
+<h3>怎麼驗證</h3>
+<p>回顧中引用的功率模型最大誤差 4%；路徑規劃用的估計平均誤差低於 3%。</p>
+<h2>原文重點</h2>
+<ul>
+<li>坡度阻力 = m·g·sin θ；滾動阻力 = kr·m·g·cos θ，其中 kr 有固定項與隨車速平方變化的項；慣性力 = m·a；空氣阻力 = ½·ρ·CD·A·v²。</li>
+<li>輪端功率 = 阻力總和 × 車速，並令其等於動力系統功率。</li>
+<li>物理模型分為前向模型（駕駛模型去追速度曲線）與後向模型（從實測速度往回算）。</li>
+<li>數據驅動方法：分群、迴歸、類神經網路等。混合方法：用數據定義情境，再用車輛模型模擬。</li>
+<li>影響因素：坡度、駕駛風格、輔助負載（空調等，全年約增加 12%）、交通狀況、環境溫度。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>這四個阻力項就是縱向模型的全部「外力」，學完就能自己寫一個續航估算程式。</li>
+<li>前向與後向模型的差別，跟控制裡「閉迴路模擬」與「開迴路反算」的差別一樣。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#longitudinal-model">縱向模型（道路阻力）</a>、<a href="#energy-model">電動車能耗模型</a>、<a href="#dir-ev-energy">方向：電動車能耗與續航</a></p></details><details id="s12-ribeiro-2026"><summary>Ribeiro、Cunha Jr. 2026〈Scenario-driven optimization of passive vehicle suspensions〉</summary><p class="meta">讀了什麼：全文摘要　·　<a href="https://arxiv.org/pdf/2605.05235">原始連結</a></p><h2>一句話</h2>
+<p>用四分之一車模型說明乘坐舒適與抓地之間的取捨，以及非對稱阻尼何時有用。</p>
+<h2>讀了什麼</h2>
+<p>全文摘要：工具讀了 arXiv 全文（2026 年 4 月上傳）。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>被動懸吊的阻尼該怎麼設，伸張與壓縮阻尼要不要不一樣？</p>
+<h3>前提與適用範圍</h3>
+<p>單一四分之一車模型、每個情境只用一組隨機路面；作者建議用多組路面驗證穩健性。</p>
+<h3>參數與取得</h3>
+<p>簧上質量 m_s、簧下質量 m_u、懸吊彈簧剛度 k_s、伸張阻尼 c_p 與壓縮阻尼 c_n、輪胎剛度 k_t；路面由 ISO 8608 功率譜密度合成。</p>
+<h3>怎麼驗證</h3>
+<p>純模擬研究，以 ISO 2631 加權加速度與輪胎力變異當指標。</p>
+<h2>原文重點</h2>
+<ul>
+<li>舒適度指標：ISO 2631 加權 RMS 車身加速度。抓地指標：輪胎—地面力的標準差除以靜載重，低於 0.25–0.3 視為能保持接地。</li>
+<li>取捨：軟的設定降低車身加速度，但輪胎力變異變大、抓地變差；硬或阻尼大的設定抓地較好，但舒適度變差。</li>
+<li>參數範例：輕型車 m_s = 250 kg、m_u = 40 kg、k_t = 200,000 N/m；中重型車 m_s = 500 kg、m_u = 50 kg、k_t = 250,000 N/m。</li>
+<li>固有頻率搜尋範圍 1.0–2.0 Hz，以 1.5 Hz 為基準。</li>
+<li>輕型車在中等路面上，對稱阻尼常接近最佳；路況差、車重或車速高時，伸張阻尼約為壓縮的 2–3 倍時接近最佳，但最佳值依情境而定。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>乘適性方向本質上是「隨機振動 + 頻域分析」，訊號處理背景（功率譜密度、濾波）在這裡最直接派上用場。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#quarter-car-model">四分之一車模型</a>、<a href="#dir-ride-comfort">方向：懸吊與乘適性</a>、<a href="#s03-guiggiani-misconceptions">Guiggiani</a></p></details><details id="s13-mathworks-bicycle"><summary>MathWorks Vehicle Dynamics Blockset〈Bicycle Model〉與〈Vehicle Body 3DOF〉文件</summary><p class="meta">讀了什麼：搜尋摘錄　·　<a href="https://www.mathworks.com/help/vdynblks/ref/bicyclemodel.html">原始連結</a></p><h2>一句話</h2>
+<p>MATLAB 現成的單車模型區塊，用線性側偏剛度算側向力，不含側向載荷轉移。</p>
+<h2>讀了什麼</h2>
+<p>搜尋摘錄：只看到搜尋結果中的文件片段，沒有完整讀過頁面。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>在 Simulink 裡怎麼模擬車子的縱向、側向與橫擺運動？</p>
+<h3>前提與適用範圍</h3>
+<p>單軌（bicycle）設定下，力作用在前後軸中心線上，沒有側向載荷轉移；適合不受傳動系或非線性輪胎影響的高階研究。</p>
+<h3>參數與取得</h3>
+<p>車身尺寸、質量、轉動慣量、空氣動力參數、前後輪側偏剛度。</p>
+<h3>怎麼驗證</h3>
+<p>片段未說明。</p>
+<h2>原文重點</h2>
+<ul>
+<li>區塊計算縱向、側向、橫擺三個自由度。</li>
+<li>用輪胎側偏角與線性側偏剛度計算側向力；車身側滑角 β = Vy / Vx。</li>
+<li>速度輸入版本假設縱向為準穩態（縱向加速度約為零）。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>會 MATLAB 的話，可以先自己用程式寫單車模型，再跟這個區塊的結果對照，檢查自己有沒有寫錯。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#bicycle-model">單車模型（動力學）</a>、<a href="#load-transfer">載荷轉移</a>、<a href="#slip-angle-cornering-stiffness">輪胎側偏角與側偏剛度</a></p></details><details id="s14-nonholonomic-2021"><summary>arXiv 2108.02230〈Nonholonomic dynamics and control of road vehicles: moving toward automation〉</summary><p class="meta">讀了什麼：全文摘要　·　<a href="https://arxiv.org/pdf/2108.02230">原始連結</a></p><h2>一句話</h2>
+<p>用分析力學（Appell 方法）推導最少狀態變數的單車模型，用於自駕路徑追蹤控制。</p>
+<h2>讀了什麼</h2>
+<p>全文摘要：工具只讀了全文的前一半左右（約 20 萬字元中的前 10 萬），後半（含奇異性討論）未讀。</p>
+<h2>四問題</h2>
+<h3>回答什麼問題</h3>
+<p>能不能用最少的狀態變數描述車子的縱向與側向動力學，並據此設計簡單的自駕控制器？</p>
+<h3>前提與適用範圍</h3>
+<p>平面運動、每個輪子單一接觸點、無滑動條件；不使用輪胎模型。</p>
+<h3>參數與取得</h3>
+<p>質量 m、軸距 l、重心到後軸距離 d、車身轉動慣量。</p>
+<h3>怎麼驗證</h3>
+<p>讀到的部分以理論推導為主，未見實驗。</p>
+<h2>原文重點</h2>
+<ul>
+<li>單車模型：把前輪一對合成一輪、後輪一對合成一輪。</li>
+<li>剛性滾動輪：每個輪子兩條約束（縱向純滾動、側向速度為零）；冰刀模型只保留側向速度為零的約束。</li>
+<li>作者指出文獻通常用輪胎模型，但輪胎模型的經驗參數很多，不容易看出主幹動力學。</li>
+<li>運動學單車模型因路徑二階平滑，常用於路徑規劃。</li>
+</ul>
+<h2>推論</h2>
+<ul>
+<li>對理論力學背景的人，這篇示範了「約束 → 自由度 → 運動方程」的正統推法；但它刻意不用輪胎模型，跟 <a href="#s02-kong-2015">Kong 等人 2015</a> 的動力學模型是兩種不同取捨。</li>
+</ul>
+<h2>相關頁</h2>
+<p><a href="#kinematic-bicycle-model">運動學單車模型</a>、<a href="#bicycle-model">單車模型（動力學）</a>、<a href="#dir-path-tracking">方向：自駕路徑規劃與追蹤</a></p></details></section></div>
+</div></section>
+
+<footer class="band"><div class="wrap">由 wiki 的 tools/build.py 產生；產生前會先跑知識庫檢查與產出檢查，沒過就不產生。</div></footer>
+
+<script>
+{
+  const open = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView({block: "start"}); }
+  };
+  window.addEventListener("hashchange", open);
+  open();
+}
+</script>
+</body>
+</html>
