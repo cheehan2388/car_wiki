@@ -1,0 +1,9 @@
+# 術語 → 負責解釋它的產出單位。第一次出現的單位必須是解釋它的單位，或在它之後。
+單車模型: trunk-models
+側偏角: trunk-tire
+側偏剛度: trunk-tire
+飽和: trunk-tire
+側滑角: dir-stability
+MPC: dir-path
+不足轉向梯度: dir-handling
+四分之一車模型: dir-ride
