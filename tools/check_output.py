@@ -9,7 +9,7 @@ UNIT = re.compile(r"<!-- unit: (?P<id>[\w-]+) \| refs: (?P<refs>[^>]*?) -->")
 LINK = re.compile(r"\[\[([^\]]+)\]\]")
 NUM = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
 ILLUSTRATIVE = re.compile(r"\{示意:[^}]*\}")
-MAX_CHARS = 520
+MAX_CHARS = 650  # 2026-11-27 由 520 放寬：學習路線單位要列五步，見 log #010
 
 errors = []
 

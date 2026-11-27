@@ -11,6 +11,19 @@ updated: 2026-11-26
 
 中間是每個方向都會用到的**共同主幹**，周圍是五個**方向**。每一句都連回知識庫裡有出處的頁面，點進去可以看原始來源。這一版收了 14 份公開來源，起點設定在你已經懂的理論力學、控制、訊號處理（[[me]]）。
 
+<!-- unit: path | refs: kinematic-bicycle-model, bicycle-model-lesson, tire-saturation, magic-formula, understeer-gradient, handling-tests, todo -->
+### 從這裡開始讀
+
+照這個順序讀，每一步都在回答上一步留下的問題。
+
+1. **購物車：只看幾何。** 輪子指哪、車就走哪；輸入是速度和轉角，不需要力（[[kinematic-bicycle-model]]）。留下的問題：高速時輪胎會斜著走，怎麼辦？
+2. **單車模型：動力學方程在這裡。** 單車模型是把四輪車的前後各併成一輪。看 [[bicycle-model-lesson]] 的「推導」：步驟 1–3 是牛頓方程，步驟 4–5 是輪胎的線性模型，步驟 6 整理成狀態空間。輪胎的基本觀念也在這一步。
+3. **輪胎進階：線性不夠用時。** 輪胎力有上限（[[tire-saturation]]），再來是 [[magic-formula]]。
+4. **用模型回答問題。** 車子推頭還是甩尾（[[understeer-gradient]]）。
+5. **跟實車對照。** [[handling-tests]]
+
+目前只有第 2 步有完整的學習頁，其他步驟還是摘要卡，會依序補上學習頁（[[todo]]）。
+
 <!-- unit: trunk-models | refs: longitudinal-model, kinematic-bicycle-model, bicycle-model, s03-guiggiani-misconceptions -->
 ### 共同主幹 ①：兩個方向的運動
 

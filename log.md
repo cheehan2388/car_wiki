@@ -106,3 +106,12 @@ updated: 2026-11-26
 - 新增：[[bicycle-model-lesson]]、tools/fig_bicycle.py（受力圖）、impl/bicycle.py（階躍響應與增益圖）。
 - 更新：[[understeer-gradient]] 補上計算式（原本在 todo 裡缺來源）、[[bicycle-model]] 連到學習頁、[[todo]] 列出下一批學習頁。
 - check.py 新增：lesson 頁型的段落順序、圖片要存在、學習頁至少一張圖。
+
+## 2026-11-27 #010 加入學習順序
+
+- 使用者回饋：讀的順序有點亂，不知道動力學方程在哪看、輪胎什麼時候讀。
+- 首頁新增產出單位 path（從這裡開始讀），放在最上面：五步，每一步都標出它回答上一步留下的什麼問題。
+- 規則調整：
+  - terms.yml 把「單車模型」的解釋單位從 trunk-models 改成 path，因為 path 現在第一個提到它，並在 path 裡解釋。
+  - check_output.py 的單位字數上限從 520 放寬到 650：path 要列五步，520 字會被誤擋。
+- todo.md 的學習頁待做改成照這五步排序。
