@@ -123,6 +123,11 @@ def main():
         print("模板有未填的欄位：", left)
         sys.exit(1)
     (ROOT / "output/site.html").write_text(out, encoding="utf-8")
+    # GitHub Pages 設定為從 main 的 /docs 發布：放一份 index.html，加 .nojekyll 讓 Pages 不跑 Jekyll
+    docs = ROOT / "docs"
+    docs.mkdir(exist_ok=True)
+    (docs / "index.html").write_text(out, encoding="utf-8")
+    (docs / ".nojekyll").write_text("", encoding="utf-8")
     print(f"成品已產生：output/site.html（{len(pages)} 個知識頁、{len(units)} 個產出單位）")
 
 

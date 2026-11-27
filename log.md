@@ -75,3 +75,9 @@ updated: 2026-11-26
   - 「跟你的接點」與「第一步」黏成同一段 → 分段。
   - 兩種寬度都沒有橫向溢出、沒有 JS 錯誤；點連結會自動展開對應的知識頁。
 - 發布為網頁（artifact slug 4131e130-7214-42ff-99d0-7da2bbfc5f8d）。
+
+## 2026-11-27 #007 修 GitHub Pages 部署失敗
+
+- 症狀：pages build and deployment #1 在 Build with Jekyll 失敗。
+- 原因（從 Actions log）：Pages 設定為從 main 分支的 /docs 發布，但 repo 沒有 docs/ 資料夾（No such file or directory - /github/workspace/docs）。
+- 修法：build.py 產生成品時，同時寫 docs/index.html 和 docs/.nojekyll（直接發布靜態網頁，不經過 Jekyll）。
