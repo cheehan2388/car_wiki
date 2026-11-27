@@ -76,7 +76,7 @@ updated: 2026-11-26
 
 **第一步**：寫四分之一車模型，畫「路面 → 車身加速度」頻率響應，找兩個共振頻率（[[dir-ride-comfort]]）。
 
-<!-- unit: next | refs: me, todo, bicycle-model -->
+<!-- unit: next | refs: me, todo, bicycle-model, bicycle-model-lesson -->
 ### 接下來怎麼選（推論）
 
-A、B、C 三個方向都靠單車模型（[[bicycle-model]]）；D 用縱向模型，E 用四分之一車模型。如果還沒想好，先寫一個自己的單車模型最划算，因為三個方向共用。建議你讀完後挑一兩個有感覺的方向告訴我，下一輪就往那邊收來源、補 [[todo]] 裡缺的公式，並更新 [[me]]。
+A、B、C 三個方向都靠單車模型（[[bicycle-model]]）；D 用縱向模型，E 用四分之一車模型。如果還沒想好，先寫一個自己的單車模型最划算，因為三個方向共用。從 [[bicycle-model-lesson]] 開始：有圖、有假設、一步一步推導。建議你讀完後挑一兩個有感覺的方向告訴我，下一輪就往那邊收來源、補 [[todo]] 裡缺的公式，並更新 [[me]]。

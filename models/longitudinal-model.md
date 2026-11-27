@@ -36,8 +36,8 @@ updated: 2026-11-26
 
 ## 細節
 
-- 四個阻力項（[[s11-dimartino-2022]]）：坡度阻力 m·g·sin θ、滾動阻力 kr·m·g·cos θ、慣性力 m·a、空氣阻力 ½·ρ·CD·A·v²。
-- 輪端功率 = 阻力總和 × 車速（[[s11-dimartino-2022]]）。
+- 四個阻力項（[[s11-dimartino-2022]]）：坡度阻力 $F_g = m g\sin\theta$、滾動阻力 $F_r = k_r\, m g\cos\theta$、慣性力 $F_i = m a$、空氣阻力 $F_a = \tfrac{1}{2}\rho\, C_D A\, v^2$。
+- 輪端功率 $P_w = (F_g + F_r + F_i + F_a)\,v$（[[s11-dimartino-2022]]）。
 
 ## 相關頁
 

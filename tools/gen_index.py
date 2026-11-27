@@ -3,7 +3,7 @@ import pathlib
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FOLDERS = [("sources", "來源"), ("models", "模型"), ("concepts", "概念"), ("directions", "方向")]
+FOLDERS = [("lessons", "學習頁"), ("sources", "來源"), ("models", "模型"), ("concepts", "概念"), ("directions", "方向")]
 
 
 def frontmatter(path):

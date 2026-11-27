@@ -5,14 +5,16 @@ import sys
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-KNOWLEDGE = {"sources": "source", "concepts": "concept", "models": "model", "directions": "direction"}
+KNOWLEDGE = {"sources": "source", "concepts": "concept", "models": "model", "directions": "direction", "lessons": "lesson"}
 FOUR_Q = ["回答什麼問題", "前提與適用範圍", "參數與取得", "怎麼驗證"]
 SECTIONS = {
     "source": ["一句話", "讀了什麼", "四問題", "原文重點", "推論", "相關頁"],
     "concept": ["一句話", "比喻", "四問題", "細節", "相關頁"],
     "model": ["一句話", "比喻", "四問題", "細節", "相關頁"],
     "direction": ["一句話", "日常在做什麼", "需要的模型", "建議（推論）", "相關頁"],
+    "lesson": ["一句話", "為什麼要學", "先看圖", "假設", "推導", "推出來能做什麼", "自己動手", "檢查自己懂了沒", "相關頁"],
 }
+IMAGE = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
 READ_LEVELS = {"全文摘要", "摘要頁", "搜尋摘錄"}
 ONE_LINE_MAX = 60
 MIN_LINKS = 2
@@ -130,6 +132,20 @@ def main():
                 err(stem, f"內文引用了 {c}，但 sources 沒列")
             if srcs and all(source_read.get(s) == "搜尋摘錄" for s in srcs):
                 err(stem, "所有來源都是搜尋摘錄，不能單獨支撐概念頁")
+
+        # 圖片要存在；學習頁至少要有一張圖
+        imgs = IMAGE.findall(body)
+        for src in imgs:
+            if not (p.parent / src).exists():
+                err(stem, f"圖片 {src} 不存在")
+        if typ == "lesson" and not imgs:
+            err(stem, "學習頁至少要有一張圖")
+
+        # 公式：$...$ 行內、$$...$$ 獨立一行；$ 沒成對會讓 GitHub 和網頁都顯示錯
+        no_block = re.sub(r"\$\$.+?\$\$", "", body, flags=re.S)
+        for i, line in enumerate(no_block.splitlines(), 1):
+            if len(re.findall(r"(?<!\\)\$", line)) % 2:
+                err(stem, f"公式的 $ 沒成對：{line.strip()[:40]}")
 
         for w in BANNED:
             if w in body:

@@ -38,7 +38,7 @@ updated: 2026-11-26
 ## 細節
 
 - 狀態：位置 (x, y)、車頭方向 ψ、速度 v；輸入：加速度 a、前輪轉向角 δf（[[s02-kong-2015]]）。
-- 車身側滑角 β = tan⁻¹( lr/(lf+lr) · tan δf )（[[s02-kong-2015]]）。
+- 車身側滑角 $\beta = \tan^{-1}\!\left(\dfrac{l_r}{l_f+l_r}\tan\delta_f\right)$（[[s02-kong-2015]]）。
 - 因為路徑二階平滑，常用於路徑規劃（[[s14-nonholonomic-2021]]）。
 
 ## 相關頁

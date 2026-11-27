@@ -29,7 +29,7 @@ updated: 2026-11-26
 
 - 量產車沒有直接量測，因為需要昂貴的光學感測器（[[s07-grip-2009]]）。
 - 在 ISO 7401 中是選量項目，不是必量（[[s08-iso-7401]]）。
-- 模型中的算法：β = Vy / Vx（[[s13-mathworks-bicycle]]）；運動學模型 β = tan⁻¹( lr/(lf+lr) · tan δf )（[[s02-kong-2015]]）。
+- 模型中的算法：$\beta = V_y / V_x$（[[s13-mathworks-bicycle]]）；運動學模型 $\beta = \tan^{-1}\!\left(\dfrac{l_r}{l_f+l_r}\tan\delta_f\right)$（[[s02-kong-2015]]）。
 
 ### 怎麼驗證
 

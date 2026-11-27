@@ -81,3 +81,28 @@ updated: 2026-11-26
 - 症狀：pages build and deployment #1 在 Build with Jekyll 失敗。
 - 原因（從 Actions log）：Pages 設定為從 main 分支的 /docs 發布，但 repo 沒有 docs/ 資料夾（No such file or directory - /github/workspace/docs）。
 - 修法：build.py 產生成品時，同時寫 docs/index.html 和 docs/.nojekyll（直接發布靜態網頁，不經過 Jekyll）。
+
+## 2026-11-27 #008 公式改用 LaTeX
+
+- 使用者問公式能不能用 md 的 `$` 表示 → 26 處公式改成 LaTeX。
+- check.py 新增：`$` 沒成對就失敗（在副本裡故意刪掉一個 `$`，確認抓得到）。
+- build.py：markdown 轉換前先把公式換成佔位符，避免 `_` 被當成斜體；網頁用 MathJax（SVG 輸出）排版。
+- 截圖發現：清單裡的獨立公式後面，下一個清單項目被黏進同一段 → 公式縮排改成 4 格，前後空一行，並寫進 AGENTS.md。
+
+## 2026-11-27 #009 新增學習頁類型與單車模型學習頁
+
+- 使用者回饋：看不懂；沒有圖、不知道為什麼要學，以前學過很快忘了；要從「公式為什麼存在 → 怎麼假設 → 推導」開始 → 記進 [[me]]（卡住過、解釋方式偏好）。
+- 收錄 3 份來源：
+
+| 來源 | 讀了什麼 |
+|---|---|
+| s15-mondek-2017 | 全文摘要（工具指出原文 A、B 矩陣排版有誤並重新整理） |
+| s16-linkoping-lecture4 | 全文摘要（部分投影片亂碼，式子由工具重建） |
+| s17-boyali-tutorial | 全文摘要（工具指出式 13 與式 17 有筆誤並修正） |
+
+- 因為三份來源都經過工具整理或修正，我用 sympy 從物理方程重推（impl/derive_bicycle.py → impl/derive_output.txt）：
+  - A、B 矩陣與 s15 一致；用整軸側偏剛度推出的不足轉向梯度，乘上 g 等於 s16 的 K_us；臨界車速與 s16 一致。
+  - 範例數值：極點 −13.05 ± 4.07j、阻尼比 0.95、r/δ = 4.14 1/s、K_us = 1.73 deg/g。
+- 新增：[[bicycle-model-lesson]]、tools/fig_bicycle.py（受力圖）、impl/bicycle.py（階躍響應與增益圖）。
+- 更新：[[understeer-gradient]] 補上計算式（原本在 todo 裡缺來源）、[[bicycle-model]] 連到學習頁、[[todo]] 列出下一批學習頁。
+- check.py 新增：lesson 頁型的段落順序、圖片要存在、學習頁至少一張圖。

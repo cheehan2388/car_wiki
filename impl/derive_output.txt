@@ -1,0 +1,33 @@
+A =
+⎡                                          2⎤
+⎢   -C_F - C_R      -C_F⋅l_f + C_R⋅lᵣ - m⋅v ⎥
+⎢   ──────────      ────────────────────────⎥
+⎢      m⋅v                       2          ⎥
+⎢                             m⋅v           ⎥
+⎢                                           ⎥
+⎢                              2         2  ⎥
+⎢-C_F⋅l_f + C_R⋅lᵣ    - C_F⋅l_f  - C_R⋅lᵣ   ⎥
+⎢─────────────────    ────────────────────  ⎥
+⎣       I_z                  I_z⋅v          ⎦
+B =
+⎡  C_F  ⎤
+⎢  ───  ⎥
+⎢  m⋅v  ⎥
+⎢       ⎥
+⎢C_F⋅l_f⎥
+⎢───────⎥
+⎣  I_z  ⎦
+A 與來源一致： True
+B 與來源一致： True
+a1 = (C_F*I_z + C_F*l_f**2*m + C_R*I_z + C_R*l_r**2*m)/(I_z*m*v)
+a0 = -(-C_F*C_R*l_f**2 - 2*C_F*C_R*l_f*l_r - C_F*C_R*l_r**2 + C_F*l_f*m*v**2 - C_R*l_r*m*v**2)/(I_z*m*v**2)
+穩態橫擺增益 r/δ = C_F*C_R*v*(l_f + l_r)/(C_F*C_R*l_f**2 + 2*C_F*C_R*l_f*l_r + C_F*C_R*l_r**2 - C_F*l_f*m*v**2 + C_R*l_r*m*v**2)
+δ = L/R + K·v²/R，K = m*(-C_F*l_f + C_R*l_r)/(C_F*C_R*(l_f + l_r))
+K·g 與講義 K_us 一致： True
+臨界車速 v_crit = [sqrt(C_F)*sqrt(C_R)*(-l_f - l_r)*sqrt(1/(C_F*l_f - C_R*l_r))/sqrt(m), sqrt(C_F)*sqrt(C_R)*(l_f + l_r)*sqrt(1/(C_F*l_f - C_R*l_r))/sqrt(m)]
+與講義 sqrt(gL/(-K_us)) 一致： [True, True]
+範例：極點 = ['-13.05-4.07j', '-13.05+4.07j']
+範例：自然頻率 ω_n = 13.67 rad/s，阻尼比 ζ = 0.95
+範例：穩態橫擺增益 r/δ = 4.14 1/s
+範例：不足轉向梯度 K_us = 0.0302 rad = 1.73 deg/g
+範例：特徵車速 sqrt(gL/K_us) = 31.2 m/s

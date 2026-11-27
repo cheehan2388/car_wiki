@@ -35,9 +35,14 @@ B（剛度）、C（形狀）、D（峰值）、E（曲率）（[[s05-mathworks-
 
 ## 細節
 
-- 公式：F = D · sin( C · arctan{ Bx − E[ Bx − arctan(Bx) ] } )，x 是滑移率或側偏角（[[s06-tno-mftyre-2013]]）；MATLAB 縱向版本再乘上垂直載重 Fz（[[s05-mathworks-magic-formula]]）。
-- 原點附近的斜率由 B·C·D 決定（[[s05-mathworks-magic-formula]]、[[s06-tno-mftyre-2013]]），這就是線性區的側偏剛度或縱向滑移剛度。
-- 乾柏油 D = 1、冰面 D = 0.1（[[s05-mathworks-magic-formula]]）。
+- 公式，$x$ 是滑移率或側偏角（[[s06-tno-mftyre-2013]]）：
+
+    $$F = D\sin\!\Big(C\arctan\big\{Bx - E\,[\,Bx - \arctan(Bx)\,]\big\}\Big)$$
+
+    MATLAB 縱向版本再乘上垂直載重 $F_z$（[[s05-mathworks-magic-formula]]）。
+
+- 原點附近的斜率由 $BCD$ 決定（[[s05-mathworks-magic-formula]]、[[s06-tno-mftyre-2013]]），這就是線性區的側偏剛度或縱向滑移剛度。
+- 乾柏油 $D = 1$、冰面 $D = 0.1$（[[s05-mathworks-magic-formula]]）。
 
 ## 相關頁
 

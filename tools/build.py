@@ -1,4 +1,5 @@
 """產生成品網頁 output/site.html。先跑兩個檢查，沒過就拒絕產生。用法：python3 tools/build.py"""
+import base64
 import html
 import pathlib
 import re
@@ -11,11 +12,22 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LINK = re.compile(r"\[\[([^\]]+)\]\]")
 UNIT = re.compile(r"<!-- unit: (?P<id>[\w-]+) \| refs: (?P<refs>[^>]*?) -->")
-GROUPS = [("directions", "方向"), ("models", "模型"), ("concepts", "概念"), ("sources", "來源")]
+GROUPS = [("lessons", "學習頁"), ("directions", "方向"), ("models", "模型"), ("concepts", "概念"), ("sources", "來源")]
 DIR_LETTER = {"dir-stability-control": "A", "dir-path-tracking": "B", "dir-handling": "C",
               "dir-ev-energy": "D", "dir-ride-comfort": "E"}
 DIR_SHORT = {"dir-stability-control": "穩定控制", "dir-path-tracking": "路徑追蹤", "dir-handling": "操控調校",
              "dir-ev-energy": "能耗續航", "dir-ride-comfort": "乘適性"}
+
+
+IMG = re.compile(r'<img alt="([^"]*)" src="(img/[^"]+)"\s*/?>')
+MIME = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg"}
+
+
+def inline_img(m):
+    """網頁是單一檔案，所以把學習頁的圖片轉成 data URI 內嵌。"""
+    p = ROOT / "lessons" / m.group(2)
+    data = base64.b64encode(p.read_bytes()).decode()
+    return f'<img alt="{m.group(1)}" src="data:{MIME[p.suffix]};base64,{data}">'
 
 
 def run(cmd):
@@ -60,8 +72,19 @@ def main():
             return f"<span class=\"off\">{t}</span>"
         return LINK.sub(rep, text)
 
+    math_re = re.compile(r"\$\$.+?\$\$|(?<!\\)\$[^$\n]+?\$", re.S)
+
     def md(text):
-        return markdown.markdown(linkify(text), extensions=["tables"])
+        # 公式先換成佔位符，避免 markdown 把 _ 和 * 當成斜體；轉完再放回，交給 MathJax 排版
+        saved = []
+
+        def keep(m):
+            saved.append(m.group(0))
+            return f"MATHPH{len(saved) - 1}END"
+        h = markdown.markdown(linkify(math_re.sub(keep, text)), extensions=["tables"])
+        for i, f in enumerate(saved):
+            h = h.replace(f"MATHPH{i}END", html.escape(f, quote=False))
+        return IMG.sub(inline_img, h)
 
     # 產出單位
     _, mbody = split(ROOT / "output/map.md")
@@ -107,7 +130,8 @@ def main():
                 meta = f'<p class="meta">讀了什麼：{html.escape(fm["read"])}　·　<a href="{html.escape(fm["url"])}">原始連結</a></p>'
             content = re.sub(r"^# .*\n", "", pg["body"].strip())
             items.append(f'<details id="{s}"><summary>{html.escape(fm["title"])}</summary>{meta}{md(content)}</details>')
-        kb.append(f'<section class="grp"><h3>{label}<span>{len(items)}</span></h3>{"".join(items)}</section>')
+        cls = "grp full" if folder == "lessons" else "grp"
+        kb.append(f'<section class="{cls}"><h3>{label}<span>{len(items)}</span></h3>{"".join(items)}</section>')
 
     tpl = (ROOT / "tools/site_template.html").read_text(encoding="utf-8")
     out = (tpl.replace("{{latest_title}}", html.escape(latest_title.strip()))

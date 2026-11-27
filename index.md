@@ -9,6 +9,10 @@ type: meta
 
 入口：[[map]]（方向地圖）、[[me]]（學習者程度）、[[todo]]（待辦）
 
+## 學習頁
+
+- [[bicycle-model-lesson]] 學習頁：單車模型從哪來、怎麼推
+
 ## 來源
 
 - [[s01-cpm-lecture]] 慕尼黑聯邦國防大學 CPM 課程〈Vehicle Models〉講義（全文摘要）
@@ -25,6 +29,9 @@ type: meta
 - [[s12-ribeiro-2026]] Ribeiro、Cunha Jr. 2026〈Scenario-driven optimization of passive vehicle suspensions〉（全文摘要）
 - [[s13-mathworks-bicycle]] MathWorks Vehicle Dynamics Blockset〈Bicycle Model〉與〈Vehicle Body 3DOF〉文件（搜尋摘錄）
 - [[s14-nonholonomic-2021]] arXiv 2108.02230〈Nonholonomic dynamics and control of road vehicles: moving toward automation〉（全文摘要）
+- [[s15-mondek-2017]] Mondek、Hromčík 2017〈Linear analysis of lateral vehicle dynamics〉（全文摘要）
+- [[s16-linkoping-lecture4]] Åslund〈Vehicle Dynamics and Control〉第 4 講（林雪平大學 TSFS02）（全文摘要）
+- [[s17-boyali-tutorial]] Boyali、Mita、John〈A Tutorial On Autonomous Vehicle Steering Controller Design, Simulation and Implementation〉（全文摘要）
 
 ## 模型
 

@@ -43,4 +43,4 @@ updated: 2026-11-26
 
 ## 相關頁
 
-[[kinematic-bicycle-model]]、[[slip-angle-cornering-stiffness]]、[[understeer-gradient]]、[[sideslip-angle]]
+[[bicycle-model-lesson]]（從假設一步一步推導，有圖）、[[kinematic-bicycle-model]]、[[slip-angle-cornering-stiffness]]、[[understeer-gradient]]、[[sideslip-angle]]
