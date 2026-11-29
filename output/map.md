@@ -1,7 +1,7 @@
 ---
 title: 車輛動力學方向地圖 v0
 type: output
-updated: 2026-11-26
+updated: 2026-11-29
 ---
 
 <!-- unit: intro | refs: me, log -->
@@ -9,7 +9,7 @@ updated: 2026-11-26
 
 核心問題：車輛動力學的各個領域，各自在回答什麼問題？哪一個最適合你深入？
 
-中間是每個方向都會用到的**共同主幹**，周圍是五個**方向**。每一句都連回知識庫裡有出處的頁面，點進去可以看原始來源。這一版收了 14 份公開來源，起點設定在你已經懂的理論力學、控制、訊號處理（[[me]]）。
+中間是每個方向都會用到的**共同主幹**，周圍是六個**方向**。每一句都連回知識庫裡有出處的頁面，點進去可以看原始來源。這一版收了 23 份公開來源，起點設定在你已經懂的理論力學、控制、訊號處理（[[me]]）。
 
 <!-- unit: path | refs: kinematic-bicycle-model, bicycle-model-lesson, tire-saturation, magic-formula, understeer-gradient, handling-tests, todo -->
 ### 從這裡開始讀
@@ -89,7 +89,16 @@ updated: 2026-11-26
 
 **第一步**：寫四分之一車模型，畫「路面 → 車身加速度」頻率響應，找兩個共振頻率（[[dir-ride-comfort]]）。
 
-<!-- unit: next | refs: me, todo, bicycle-model, bicycle-model-lesson -->
+<!-- unit: dir-hybrid | refs: dir-hybrid-learning, hybrid-guide, s22-hewing-2019-cautious-mpc -->
+### 方向 F：物理模型＋學習
+
+**在做什麼**：物理模型不夠準的地方，用資料補。例如 MPC 裡的單車模型加上**高斯過程**（一種同時給出預測和「有多不確定」的回歸方法）學的修正，遙控賽車平均圈速從 10.32 s 降到 9.61 s（[[s22-hewing-2019-cautious-mpc]]）。補的位置有四種：動作、子模型、預測模型、切換（[[hybrid-guide]]）。
+
+**跟你的接點**：你懂 policy 和 reward，殘差強化學習只多一步；控制背景直接接 MPC。
+
+**第一步**：照導覽的順序讀五個學習頁，每頁跑一次小實驗（[[dir-hybrid-learning]]）。
+
+<!-- unit: next | refs: me, todo, bicycle-model, bicycle-model-lesson, hybrid-guide -->
 ### 接下來怎麼選（推論）
 
-A、B、C 三個方向都靠單車模型（[[bicycle-model]]）；D 用縱向模型，E 用四分之一車模型。如果還沒想好，先寫一個自己的單車模型最划算，因為三個方向共用。從 [[bicycle-model-lesson]] 開始：有圖、有假設、一步一步推導。建議你讀完後挑一兩個有感覺的方向告訴我，下一輪就往那邊收來源、補 [[todo]] 裡缺的公式，並更新 [[me]]。
+A、B、C 三個方向都靠單車模型（[[bicycle-model]]），F 也用它當物理那一半；D 用縱向模型，E 用四分之一車模型。如果還沒想好，先寫一個自己的單車模型最划算，因為三個方向共用。從 [[bicycle-model-lesson]] 開始：有圖、有假設、一步一步推導。想學「物理＋學習」就接著讀 [[hybrid-guide]]。建議你讀完後挑一兩個有感覺的方向告訴我，下一輪就往那邊收來源、補 [[todo]] 裡缺的公式，並更新 [[me]]。

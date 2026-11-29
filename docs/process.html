@@ -38,7 +38,7 @@ td,th{border:1px solid var(--line);padding:6px 10px;vertical-align:top;text-alig
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
 </head>
 <body>
-<nav class="site" aria-label="網站"><a href="index.html">首頁</a><a href="map.html">方向地圖</a><a href="lateral.html">側向動力學入門篇</a><a href="wiki.html">完整知識庫</a><a href="process.html" aria-current=page>怎麼做的</a></nav>
+<nav class="site" aria-label="網站"><a href="index.html">首頁</a><a href="map.html">方向地圖</a><a href="hybrid.html">物理＋學習篇</a><a href="lateral.html">側向動力學入門篇</a><a href="wiki.html">完整知識庫</a><a href="process.html" aria-current=page>怎麼做的</a></nav>
 <main><h1>這個 wiki 是怎麼做出來的</h1>
 <p>這一頁寫給想知道做法的人（包括下一個接手的 AI），不是給讀者學車輛動力學用的。規則全文在 repo 的 <code>AGENTS.md</code>。</p>
 <h2>兩個迴圈</h2>
@@ -266,6 +266,80 @@ B 產出迴圈（每個產出單位跑一次）
 <li>第一次：完整知識庫的說明寫「灰色連結不在這一篇」，但完整版沒有篇外的頁 → 說明文字分成完整版和篇兩種。</li>
 <li>MathJax 在預覽環境的 CDN 載入失敗時 JS 會報錯 → 改成載入失敗就保留 LaTeX 原文，不報錯。</li>
 <li>五頁在兩種寬度都沒有橫向溢出、沒有 JS 錯誤。</li>
+</ul>
+<h2>2026-11-29 #012 收錄「物理模型＋學習」五篇（加一篇補充來源）</h2>
+<ul>
+<li>使用者指定五篇：Johannink 2019、Silver 2018、Hwangbo 2019、Hewing 2020 綜述、Sharma 2024（2410.03066）。使用者程度：懂 policy、reward；SAC、PPO 不太懂；MPC、高斯過程不懂（<a href="wiki.html#me">學習者程度</a>）。</li>
+<li>收錄後知識庫共 23 份來源。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>來源</th>
+<th>讀了什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s18-johannink-2019</td>
+<td>全文摘要（arXiv 1812.03201）</td>
+</tr>
+<tr>
+<td>s19-silver-2018</td>
+<td>全文摘要（arXiv 1812.06298；成功率是工具從圖讀的約值）</td>
+</tr>
+<tr>
+<td>s20-hwangbo-2019</td>
+<td>全文摘要（arXiv 1901.08652）</td>
+</tr>
+<tr>
+<td>s21-hewing-2020-review</td>
+<td>搜尋摘錄（期刊全文頁要另外批准，沒讀到；只看到摘要、章節標題、分類表片段）</td>
+</tr>
+<tr>
+<td>s22-hewing-2019-cautious-mpc</td>
+<td>全文摘要（arXiv 1705.10702；表 I 百分比欄排版亂掉，改用內文數字）</td>
+</tr>
+<tr>
+<td>s23-sharma-2024</td>
+<td>全文摘要（arXiv 2410.03066）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>s22 是使用者沒指定的補充來源：綜述只有搜尋摘錄，不能單獨支撐學習頁；s22 是同一位第一作者把「學模型」做成具體方法，實驗剛好是單車模型。</li>
+<li>發現：Sharma 2024 的全域規劃用 Dijkstra，不是 A*；「被擋」檢查的門檻論文沒寫。</li>
+<li>新增頁面類型 guide（導覽頁）：一句話 → 先看圖 → 怎麼讀 → 對照表 → 相關頁，至少一張圖。check.py、gen_index.py、build.py 同步更新。</li>
+<li>新增來源頁規則：frontmatter <code>hybrid: true</code> 的來源頁，在四問題後面多一段「物理與學習怎麼分工」，固定回答物理那一半、學習那一半、接在哪裡（第 0 步和使用者約定的固定欄位）。</li>
+<li>分支判斷：</li>
+<li>殘差學習：s18、s19、s22 三份 → 拆成 <a href="wiki.html#residual-learning">殘差學習：物理先算，學習只補差</a>。</li>
+<li>MPC：s22、s02、s21 → 拆成 <a href="wiki.html#model-predictive-control">MPC（模型預測控制）</a>（s21 只是搜尋摘錄，核心說法由 s22 支撐）。</li>
+<li>演員—評論家：s18、s19、s23 → 拆成 <a href="wiki.html#actor-critic">演員—評論家（actor-critic）：SAC、TD3、DDPG 共同的骨架</a>。三份都沒講 SAC 和 TD3 的內部差別，記進 todo。</li>
+<li>高斯過程：只有 s22 讀了全文（s21 是搜尋摘錄）→ 不拆頁，寫在 <a href="wiki.html#gp-mpc-lesson">學習頁：學習式 MPC——用高斯過程修正模型（一）</a> 裡，記進 todo。</li>
+<li>模擬與實機落差：s20、s18 都談到，但這次的學習頁已經涵蓋，先記進 todo。</li>
+<li>安全過濾：只有 s21 的搜尋摘錄 → 記進 todo。</li>
+<li>新增：導覽 <a href="wiki.html#hybrid-guide">導覽：物理模型＋學習的四種接法</a>、方向 <a href="wiki.html#dir-hybrid-learning">方向：物理模型＋學習（混合方法）</a>、五個學習頁（<a href="wiki.html#residual-rl-lesson">學習頁：殘差強化學習（Johannink 2019）</a>、<a href="wiki.html#residual-policy-lesson">學習頁：殘差策略學習與零初始化（Silver 2018）</a>、<a href="wiki.html#actuator-net-lesson">學習頁：致動器網路（Hwangbo 2019）</a>、<a href="wiki.html#gp-mpc-lesson">學習頁：學習式 MPC——用高斯過程修正模型（一）</a>（一）（二）、<a href="wiki.html#hybrid-switch-lesson">學習頁：傳統規劃器與強化學習的切換（Sharma 2024）</a>）、篇 editions/hybrid.txt、方向地圖的方向 F。</li>
+<li>示意實驗（impl/，共用 hybrid_common.py：單車模型，物理模型把 CR 從 120000 估成 80000）：</li>
+<li>residual_rl.py：殘差從物理前饋的 0.87 deg/s 起跑；從零學從 3.24 起跑，160 回合後才追上，最後兩者都是 0.20。學到的前饋修正 0.048，推導的理想值 0.042。</li>
+<li>零初始化：量化的基礎控制器 0.79；零初始化從 0.79 起跑，隨機初始化平均從 2.05 起跑。</li>
+<li>actuator_net.py：網路的一步誤差 0.35 deg/s，分析模型 62.91，理想模型 303.55；閉迴路和「實車」差 0.01（網路）、0.77（分析）、0.87（理想）。</li>
+<li>gp_mpc.py：MPC 追蹤誤差 0.670（物理）→ 0.479（物理＋GP），真車模型 0.480。高斯過程平均與變異數公式手算和 sklearn 一致。8° 時真值跑出 ±2σ 帶子外 → 寫進學習頁：不確定度不是保證。</li>
+<li>hybrid_switch.py：$n = 3$ 的切換次數 4.6（$n = 1$ 是 16.2）；推導的 $p^3$、$(1-p)^3$ 和模擬一致，差異來自邊界效應。</li>
+<li>實驗調整紀錄：</li>
+<li>殘差隨機初始化的標準差 0.3 讓回合發散到 1e57 → 改成 0.1，發散的回合記成 20 deg/s。</li>
+<li>GP-MPC 第一版的真車是線性的，殘差也是線性，GP 的不確定度看不出變化 → 真車改成會飽和的輪胎（tanh，μ = 0.6）。</li>
+<li>GP-MPC 第二版用階躍的目標，誤差被階躍瞬間主導，看不出模型差異 → 目標加 0.2 s 一階濾波。</li>
+<li>檢查第 1 次失敗 11 項：</li>
+<li>s21 的標題有「: 」，YAML 解析失敗 → 標題加引號。</li>
+<li>5 頁含禁用字「保證」：都是控制論文的「嚴格保證」（guarantee），是技術用語。→ 修規則：禁用字改成「保證有效」「保證成功」「保證不會」這類片語。</li>
+<li>log.md 沒記 6 份來源 → 寫這一筆。</li>
+<li>check_output：方向地圖導言的「23」在引用頁找不到 → 這一筆寫上來源總數。</li>
+<li>在副本裡故意改錯，確認新規則抓得到：</li>
+<li>把 s20 的「<strong>接在哪裡</strong>」改成普通文字 → 抓到。</li>
+<li>拿掉導覽頁的圖 → 抓到。</li>
+<li>方向地圖 F 的 10.32 改成 10.3 → check_output 抓到。</li>
+<li>漏判（還沒修）：學習頁裡的數字沒有程式檢查是否追溯得到；check_output 只管方向地圖。已記進 todo。</li>
+<li>截圖（1280 寬與 390 寬）：新篇的 8 頁、首頁、方向地圖都沒有橫向溢出、沒有 JS 錯誤，圖片都載入。導覽頁的「相關頁」原本寫 digital twin 專題，和方向頁的說法不一致 → 統一成「RL 導航專題」。</li>
 </ul></main>
 </body>
 </html>

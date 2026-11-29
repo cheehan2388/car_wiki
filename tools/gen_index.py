@@ -3,7 +3,7 @@ import pathlib
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FOLDERS = [("lessons", "學習頁"), ("sources", "來源"), ("models", "模型"), ("concepts", "概念"), ("directions", "方向")]
+FOLDERS = [("guides", "導覽"), ("lessons", "學習頁"), ("sources", "來源"), ("models", "模型"), ("concepts", "概念"), ("directions", "方向")]
 
 
 def frontmatter(path):
@@ -20,6 +20,8 @@ def main():
     for folder, label in FOLDERS:
         lines.append(f"## {label}")
         lines.append("")
+        if not (ROOT / folder).is_dir():
+            continue
         for p in sorted((ROOT / folder).glob("*.md")):
             fm = frontmatter(p)
             extra = f"（{fm.get('read')}）" if folder == "sources" else ""

@@ -24,7 +24,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 LINK = re.compile(r"\[\[([^\]]+)\]\]")
 UNIT = re.compile(r"<!-- unit: (?P<id>[\w-]+) \| refs: (?P<refs>[^>]*?) -->")
-IMG = re.compile(r'<img alt="([^"]*)" src="(img/[^"]+)"\s*/?>')
+IMG = re.compile(r'<img alt="([^"]*)" src="([^":]+\.(?:svg|png|jpg))"\s*/?>')  # 相對路徑的圖都內嵌
 MIME = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg"}
 MATH = re.compile(r"\$\$.+?\$\$|(?<!\\)\$[^$\n]+?\$", re.S)
 GROUPS = [("guides", "導覽"), ("lessons", "學習頁"), ("directions", "方向"), ("models", "模型"),
@@ -76,7 +76,7 @@ def title(stem):
 
 def inline_img(m, base):
     """圖片轉成 data URI 內嵌，網頁不必另外帶圖檔。"""
-    p = base / m.group(2)
+    p = (base / m.group(2)).resolve()
     data = base64.b64encode(p.read_bytes()).decode()
     return f'<img alt="{m.group(1)}" src="data:{MIME[p.suffix]};base64,{data}">'
 

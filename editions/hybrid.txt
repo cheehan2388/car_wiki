@@ -1,0 +1,16 @@
+# title: 物理＋學習篇：五篇論文，四種接法
+# desc: 殘差強化學習、致動器網路、學習式 MPC、傳統／RL 切換。每頁都用同一台單車模型做小實驗，可以對照著讀。
+hybrid-guide
+residual-rl-lesson
+residual-policy-lesson
+actuator-net-lesson
+gp-mpc-lesson
+gp-mpc-lesson-2
+hybrid-switch-lesson
+dir-hybrid-learning
+residual-learning
+model-predictive-control
+actor-critic
+bicycle-model-lesson
+bicycle-model-lesson-2
+s21-hewing-2020-review

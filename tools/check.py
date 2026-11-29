@@ -5,7 +5,8 @@ import sys
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-KNOWLEDGE = {"sources": "source", "concepts": "concept", "models": "model", "directions": "direction", "lessons": "lesson"}
+KNOWLEDGE = {"sources": "source", "concepts": "concept", "models": "model", "directions": "direction", "lessons": "lesson",
+             "guides": "guide"}
 FOUR_Q = ["回答什麼問題", "前提與適用範圍", "參數與取得", "怎麼驗證"]
 SECTIONS = {
     "source": ["一句話", "讀了什麼", "四問題", "原文重點", "推論", "相關頁"],
@@ -13,13 +14,19 @@ SECTIONS = {
     "model": ["一句話", "比喻", "四問題", "細節", "相關頁"],
     "direction": ["一句話", "日常在做什麼", "需要的模型", "建議（推論）", "相關頁"],
     "lesson": ["一句話", "為什麼要學", "先看圖", "假設", "推導", "推出來能做什麼", "自己動手", "檢查自己懂了沒", "相關頁"],
+    # 2026-11-29 新增：導覽頁把一組頁串成閱讀順序（照 Quant_wiki 的 pairs-guide）
+    "guide": ["一句話", "先看圖", "怎麼讀", "對照表", "相關頁"],
 }
+# 2026-11-29 新增：「物理＋學習」的來源頁（frontmatter hybrid: true）在四問題之後多一段，固定回答三件事
+HYBRID_SECTION = "物理與學習怎麼分工"
+HYBRID_ITEMS = ["**物理那一半**", "**學習那一半**", "**接在哪裡**"]
 IMAGE = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
 READ_LEVELS = {"全文摘要", "摘要頁", "搜尋摘錄"}
 ONE_LINE_MAX = 60
 PAGE_MAX = 3000  # 2026-11-29 照 Quant_wiki：讀者看到的字數上限，超過就照學習順序拆成（一）（二），用 prev/next 串起來
 MIN_LINKS = 2
-BANNED = ["保證", "絕對", "一定會", "穩賺"]
+# 2026-11-29：「保證」改成片語。控制論文的「嚴格保證」（guarantee）是技術用語，單字規則會誤擋，見 log #012
+BANNED = ["保證有效", "保證成功", "保證不會", "絕對", "一定會", "穩賺"]
 LINK = re.compile(r"\[\[([^\]]+)\]\]")
 
 errors = []
@@ -123,8 +130,15 @@ def main():
                 cur = (pages[cur][2] or {}).get("next")
             heads = [h for h, _ in secs]
             content = dict(secs)
-        if heads is not None and heads != SECTIONS[typ]:
-            err(stem, f"段落應為 {SECTIONS[typ]}，實際為 {heads}（拆頁時合起來算）")
+        expected = list(SECTIONS[typ])
+        if typ == "source" and fm.get("hybrid"):
+            expected.insert(expected.index("四問題") + 1, HYBRID_SECTION)
+            hs = dict(secs).get(HYBRID_SECTION, "")
+            for item in HYBRID_ITEMS:
+                if item not in hs:
+                    err(stem, f"「{HYBRID_SECTION}」缺 {item}")
+        if heads is not None and heads != expected:
+            err(stem, f"段落應為 {expected}，實際為 {heads}（拆頁時合起來算）")
         n_chars = reader_len(body, titles)
         if n_chars > PAGE_MAX:
             err(stem, f"讀者字數 {n_chars}，超過 {PAGE_MAX}：照學習順序拆成（一）（二），用 prev/next 串起來")
@@ -172,8 +186,8 @@ def main():
         for src in imgs:
             if not (p.parent / src).exists():
                 err(stem, f"圖片 {src} 不存在")
-        if typ == "lesson" and not imgs and not fm.get("prev"):
-            err(stem, "學習頁至少要有一張圖")
+        if typ in ("lesson", "guide") and not imgs and not fm.get("prev"):
+            err(stem, "學習頁和導覽頁至少要有一張圖")
 
         # 公式：$...$ 行內、$$...$$ 獨立一行；$ 沒成對會讓 GitHub 和網頁都顯示錯
         no_block = re.sub(r"\$\$.+?\$\$", "", body, flags=re.S)

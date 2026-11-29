@@ -1,0 +1,11 @@
+訓練資料 325 筆；GP 核參數：
+   4.31**2 * RBF(length_scale=[4.72, 1.72, 0.975]) + WhiteKernel(noise_level=0.00132)
+   4.42**2 * RBF(length_scale=[3.7, 1.73, 1.02]) + WhiteKernel(noise_level=0.000109)
+公式驗算（δ = 2°）：手算 μ = -4.787059e-03、sklearn -4.787059e-03；手算 σ = 1.065794e-04、sklearn 1.065794e-04
+MPC＋只有物理模型：誤差 RMS 0.670 deg/s
+MPC＋物理模型＋GP 殘差：誤差 RMS 0.479 deg/s
+MPC＋真車模型（參考）：誤差 RMS 0.480 deg/s
+δ = 0° 時 GP 標準差 0.006 deg/s，GP 平均誤差 -0.001 deg/s
+δ = 4° 時 GP 標準差 0.007 deg/s，GP 平均誤差 -0.005 deg/s
+δ = 8° 時 GP 標準差 0.520 deg/s，GP 平均誤差 1.737 deg/s
+圖已存到 /home/claude/car_wiki/lessons/img

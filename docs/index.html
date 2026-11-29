@@ -49,14 +49,14 @@ footer{color:var(--soft);font-size:14px;padding:0 max(5vw,16px) 40px;max-width:1
 </style>
 </head>
 <body>
-<nav class="site" aria-label="網站"><a href="index.html" aria-current=page>首頁</a><a href="map.html">方向地圖</a><a href="lateral.html">側向動力學入門篇</a><a href="wiki.html">完整知識庫</a><a href="process.html">怎麼做的</a></nav>
+<nav class="site" aria-label="網站"><a href="index.html" aria-current=page>首頁</a><a href="map.html">方向地圖</a><a href="hybrid.html">物理＋學習篇</a><a href="lateral.html">側向動力學入門篇</a><a href="wiki.html">完整知識庫</a><a href="process.html">怎麼做的</a></nav>
 <header>
   <h1>車輛動力學 Wiki</h1>
   <p>核心問題：<b>車輛動力學的各個領域，各自在回答什麼問題？哪一個最適合我深入？</b>每一頁都只用有出處的資料寫成，並標出讀了原文的哪一部分。</p>
 </header>
 <main>
-  <section><h2>從哪裡開始</h2><div class="cards"><a class="card" href="map.html"><small>第一次來</small><b>方向地圖與「從這裡開始讀」</b><span>先看車輛動力學有哪些方向、共同主幹是什麼，再照五步順序讀。</span></a><a class="card" href="lateral.html"><small>想學一個主題</small><b>側向動力學入門篇：從購物車到推頭甩尾</b><span>照「從這裡開始讀」的五步順序，只放側向動力學用得到的頁，加上它們引用的來源。</span></a><a class="card" href="wiki.html"><small>想查證或自己逛</small><b>完整知識庫</b><span>全部 37 頁，每頁都標出來源和「讀了什麼」。</span></a><a class="card" href="process.html"><small>想知道怎麼做的</small><b>過程說明與執行紀錄</b><span>收錄和產出兩個迴圈、檢查器抓到什麼、怎麼修。</span></a></div></section>
-  <section><h2>最新更新</h2><ul class="ups"><li class=new><time>2026-11-29</time><em>最新</em><a href="index.html">網站拆成多頁：首頁、方向地圖、知識庫、入門篇</a><p>原本全部擠在一頁。現在首頁只給幾個入口；知識庫一次只顯示一頁，左邊是目錄。單車模型學習頁太長，拆成（一）推導、（二）推出來能做什麼。</p></li><li><time>2026-11-27</time><a href="map.html">首頁加上「從這裡開始讀」</a><p>五步學習順序：購物車 → 單車模型（動力學方程）→ 輪胎進階 → 用模型回答問題 → 跟實車對照。</p></li><li><time>2026-11-27</time><a href="wiki.html#bicycle-model-lesson">新增學習頁：單車模型從哪來、怎麼推</a><p>受力圖、六條假設、六步推導、穩態增益、不足轉向梯度、臨界車速，附 Python 模擬。推導結果都用 sympy 驗算過。</p></li><li><time>2026-11-26</time><a href="map.html">方向地圖 v0 上線</a><p>收錄 14 份公開來源，整理出 6 個模型頁、7 個概念頁、5 個方向頁；一頁看完共同主幹與五個方向。</p></li></ul></section>
+  <section><h2>從哪裡開始</h2><div class="cards"><a class="card" href="map.html"><small>第一次來</small><b>方向地圖與「從這裡開始讀」</b><span>先看車輛動力學有哪些方向、共同主幹是什麼，再照五步順序讀。</span></a><a class="card" href="hybrid.html"><small>想學一個主題</small><b>物理＋學習篇：五篇論文，四種接法</b><span>殘差強化學習、致動器網路、學習式 MPC、傳統／RL 切換。每頁都用同一台單車模型做小實驗，可以對照著讀。</span></a><a class="card" href="lateral.html"><small>想學一個主題</small><b>側向動力學入門篇：從購物車到推頭甩尾</b><span>照「從這裡開始讀」的五步順序，只放側向動力學用得到的頁，加上它們引用的來源。</span></a><a class="card" href="wiki.html"><small>想查證或自己逛</small><b>完整知識庫</b><span>全部 54 頁，每頁都標出來源和「讀了什麼」。</span></a><a class="card" href="process.html"><small>想知道怎麼做的</small><b>過程說明與執行紀錄</b><span>收錄和產出兩個迴圈、檢查器抓到什麼、怎麼修。</span></a></div></section>
+  <section><h2>最新更新</h2><ul class="ups"><li class=new><time>2026-11-29</time><em>最新</em><a href="hybrid.html">新篇：物理＋學習，五篇論文、四種接法</a><p>殘差強化學習（兩篇）、致動器網路、學習式 MPC、傳統／RL 切換。先看導覽頁的四格圖，再照順序讀五個學習頁；每頁都用同一台單車模型做小實驗。</p></li><li><time>2026-11-29</time><a href="index.html">網站拆成多頁：首頁、方向地圖、知識庫、入門篇</a><p>原本全部擠在一頁。現在首頁只給幾個入口；知識庫一次只顯示一頁，左邊是目錄。單車模型學習頁太長，拆成（一）推導、（二）推出來能做什麼。</p></li><li><time>2026-11-27</time><a href="map.html">首頁加上「從這裡開始讀」</a><p>五步學習順序：購物車 → 單車模型（動力學方程）→ 輪胎進階 → 用模型回答問題 → 跟實車對照。</p></li><li><time>2026-11-27</time><a href="wiki.html#bicycle-model-lesson">新增學習頁：單車模型從哪來、怎麼推</a><p>受力圖、六條假設、六步推導、穩態增益、不足轉向梯度、臨界車速，附 Python 模擬。推導結果都用 sympy 驗算過。</p></li><li><time>2026-11-26</time><a href="map.html">方向地圖 v0 上線</a><p>收錄 14 份公開來源，整理出 6 個模型頁、7 個概念頁、5 個方向頁；一頁看完共同主幹與五個方向。</p></li></ul></section>
 </main>
 <footer>由 tools/build.py 產生；產生前會先跑知識庫檢查與產出檢查，沒過就不產生。原始檔在 GitHub：<a href="https://github.com/cheehan2388/car_wiki">cheehan2388/car_wiki</a>。</footer>
 </body>
