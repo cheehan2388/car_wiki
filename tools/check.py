@@ -17,6 +17,7 @@ SECTIONS = {
 IMAGE = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
 READ_LEVELS = {"全文摘要", "摘要頁", "搜尋摘錄"}
 ONE_LINE_MAX = 60
+PAGE_MAX = 3000  # 2026-11-29 照 Quant_wiki：讀者看到的字數上限，超過就照學習順序拆成（一）（二），用 prev/next 串起來
 MIN_LINKS = 2
 BANNED = ["保證", "絕對", "一定會", "穩賺"]
 LINK = re.compile(r"\[\[([^\]]+)\]\]")
@@ -51,6 +52,16 @@ def sections(body, level="## "):
     return [(h, "\n".join(c).strip()) for h, c in out]
 
 
+def reader_len(body, titles):
+    """讀者看到的字數：不含公式、圖片、markdown 符號與空白；[[連結]] 算成對方標題的長度。"""
+    t = re.sub(r"\$\$.+?\$\$|(?<!\\)\$[^$\n]+?\$", "", body, flags=re.S)
+    t = IMAGE.sub("", t)
+    t = LINK.sub(lambda m: titles.get(m.group(1), m.group(1)), t)
+    t = re.sub(r"`[^`]*`", "", t)
+    t = re.sub(r"[#*|>\-\[\]()]", "", t)
+    return len(re.sub(r"\s", "", t))
+
+
 def all_stems():
     stems = {}
     for p in ROOT.rglob("*.md"):
@@ -70,6 +81,8 @@ def main():
             fm, body = split(p)
             pages[p.stem] = (p, typ, fm, body)
 
+    # 網頁上的連結文字：來源頁只顯示〈之前的作者或機構（與 build.py 相同）
+    titles = {s: str((fm or {}).get("title", s)).split("〈")[0].strip() for s, (_, _, fm, _) in pages.items()}
     source_read = {s: (fm or {}).get("read") for s, (_, t, fm, _) in pages.items() if t == "source"}
 
     for stem, (p, typ, fm, body) in pages.items():
@@ -89,11 +102,32 @@ def main():
             if not re.match(r"s\d\d-", stem):
                 err(stem, "來源頁檔名要以 sNN- 開頭")
 
-        secs = sections(body)
-        heads = [h for h, _ in secs]
-        if heads != SECTIONS[typ]:
-            err(stem, f"段落應為 {SECTIONS[typ]}，實際為 {heads}")
-        content = dict(secs)
+        # 拆頁：prev/next 要互相對應；段落檢查以整條鏈（一）（二）…合起來算
+        for key, back in (("next", "prev"), ("prev", "next")):
+            other = fm.get(key)
+            if other:
+                if other not in pages:
+                    err(stem, f"{key}: {other} 不存在")
+                elif (pages[other][2] or {}).get(back) != stem:
+                    err(stem, f"{key}: {other}，但 {other} 的 {back} 不是 {stem}")
+                elif f"[[{other}]]" not in body:
+                    err(stem, f"{key} 是 {other}，內文要連過去（GitHub 上才找得到下一頁）")
+        if fm.get("prev"):
+            secs = sections(body)
+            heads, content = None, dict(secs)
+        else:
+            secs, cur, seen = [], stem, set()
+            while cur and cur in pages and cur not in seen:
+                seen.add(cur)
+                secs += sections(pages[cur][3])
+                cur = (pages[cur][2] or {}).get("next")
+            heads = [h for h, _ in secs]
+            content = dict(secs)
+        if heads is not None and heads != SECTIONS[typ]:
+            err(stem, f"段落應為 {SECTIONS[typ]}，實際為 {heads}（拆頁時合起來算）")
+        n_chars = reader_len(body, titles)
+        if n_chars > PAGE_MAX:
+            err(stem, f"讀者字數 {n_chars}，超過 {PAGE_MAX}：照學習順序拆成（一）（二），用 prev/next 串起來")
         for h in SECTIONS[typ]:
             if h in content and not content[h]:
                 err(stem, f"段落「{h}」是空的")
@@ -138,7 +172,7 @@ def main():
         for src in imgs:
             if not (p.parent / src).exists():
                 err(stem, f"圖片 {src} 不存在")
-        if typ == "lesson" and not imgs:
+        if typ == "lesson" and not imgs and not fm.get("prev"):
             err(stem, "學習頁至少要有一張圖")
 
         # 公式：$...$ 行內、$$...$$ 獨立一行；$ 沒成對會讓 GitHub 和網頁都顯示錯

@@ -20,14 +20,17 @@
 | `directions/` | 方向頁（一個工作領域） | AI |
 | `lessons/` | 學習頁（一個模型從為什麼到推導），圖放 `lessons/img/` | AI |
 | `impl/` | 使用者或 AI 寫的程式與模擬結果 | AI，使用者的程式要先問 |
-| `output/` | 產出（方向地圖等） | AI |
-| `tools/` | check.py、check_output.py、build.py | AI |
+| `output/` | 產出：`map.md`（方向地圖的產出單位）、`process.md`（過程說明） | AI |
+| `editions/` | 篇：每個 `.txt` 列出一個主題要放哪些頁 | AI |
+| `docs/` | 產生出來的網站（GitHub Pages 發布這個資料夾），不要手改 | build.py |
+| `tools/` | check.py、check_output.py、build.py、網頁模板 | AI |
 | `index.md` `log.md` `todo.md` `updates.md` `me.md` | 目錄、紀錄、待辦、更新、學習者程度 | AI；`me.md` 的「已經懂」只能放使用者親口確認的 |
 
 ## 3. 檔名與連結
 
 - 檔名小寫英數加連字號，全庫唯一。來源頁以 `sNN-` 開頭。
 - 連結寫 `[[檔名不含副檔名]]`。每頁至少連 2 頁。
+- **頁長上限 3,000 字**（讀者看到的字數，不含公式、圖片、markdown 符號；2026-11-29 照 Quant_wiki 加入）。超過時照讀者的學習順序拆成兩頁：標題加（一）（二），第二頁檔名加 `-2`；frontmatter 寫 `next:`／`prev:` 互相指向，內文也要連過去。固定段落以整條鏈合起來檢查，所以每一頁從某個段落開始，不能從段落中間切。拆頁不用 2 份來源的規則，但每一頁的 `sources` 照實填。
 
 ## 4. 每頁開頭欄位（frontmatter）
 
@@ -82,8 +85,15 @@ updated: YYYY-MM-DD
 
 ## 10. 發布與更新
 
-- `python3 tools/build.py`：先跑兩個檢查，沒過就拒絕產生；通過才產生 `output/site.html`。
-- 每次發布在 `updates.md` 補一筆（最新的放最上面）。
+- `python3 tools/build.py` 一個指令產生整個網站 `docs/`：先跑 gen_index、check.py、check_output.py，再檢查 `updates.md` 的連結，任一沒過就拒絕產生。
+- 網站照 Quant_wiki 拆成多頁（2026-11-29 起）：
+  - `index.html` 首頁是唯一入口：幾個清楚的選擇，加上「最新更新」。
+  - `map.html` 方向地圖與「從這裡開始讀」。
+  - `wiki.html` 完整知識庫：左邊目錄，一次只顯示一頁。
+  - `<篇>.html`：`editions/<篇>.txt` 一行一個檔名，第一個是起始頁；開頭用 `# title:`、`# desc:` 寫標題和首頁上的一句說明。篇裡的頁引用的來源頁自動加進來；連到篇外的頁變成灰色純文字。新增一篇，首頁就會多一個入口。
+  - `process.html` 過程說明（`output/process.md`）加上 `log.md` 原文，跟給讀者的成品分開。
+- 每次發布在 `updates.md` 最上面補一筆，格式 `## 日期 | 標題 | 連結`（站內檔名，例如 `wiki.html#頁名`），下一行一兩句說明。檢查器抓到什麼寫在 log，不寫在這裡。
+- 產生後用桌面（1280 寬）和手機（390 寬）各截圖看一眼。
 
 ## 11. 學習者程度
 

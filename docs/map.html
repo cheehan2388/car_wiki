@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方向地圖｜車輛動力學 Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study map read by one engineer, calm and exact
+   IDEA a test-lab instrument panel: aluminium plate, black print, one orange pointer
+   PICTURE the model-by-direction matrix, derived from the wiki, shared models rise to the top
+   COLOUR aluminium #e9eaec ground, black ink, orange #ff4f00 pointer; night #141517
+   TYPE Geist 500/700 + Noto Sans TC
+   LAYOUT title band, matrix full width, trunk in three columns, directions in a grid, wiki below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#0d0e10,#ecedef);--soft:light-dark(#55585e,#a3a7ad);--card:light-dark(#fff,#1d1f23);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--accsoft:light-dark(#ffe3d6,#3a2015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Geist,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+a:hover{color:var(--acc)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:700;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:18px;line-height:1.3;margin:0 0 8px}
+.top{background:var(--ink);color:var(--bg)}
+.top a{color:inherit}
+.top .q{font-size:18px;max-width:46em;margin:0 0 18px}
+.latest{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;border-top:1px solid color-mix(in srgb,var(--bg) 30%,transparent);padding-top:14px;font-size:15px}
+.latest b{color:var(--acc)}
+.latest p,.latest ul{margin:0}.latest ul{padding-left:18px}
+.pic h2{max-width:30em}
+.sub{color:var(--soft);margin:0 0 18px;font-size:15px}
+.scroll{overflow-x:auto}
+.mx{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line)}
+.mx th,.mx td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center}
+.mx thead th{vertical-align:bottom;font-weight:500}
+.mx thead a{display:flex;flex-direction:column;align-items:center;text-decoration:none;gap:2px}
+.mx thead b{font-size:20px}
+.mx thead span{font-size:13px;color:var(--soft)}
+.mx tbody th{text-align:left;font-weight:500;white-space:nowrap}
+.mx i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line)}
+.mx i.on{background:var(--ink);border-color:var(--ink)}
+.mx tr.hot i.on{background:var(--acc);border-color:var(--acc)}
+.mx tr.hot th{color:var(--ink)}
+.mx td.n,.mx th.n{font-variant-numeric:tabular-nums;color:var(--soft);font-size:14px;width:4em}
+.mx tr.hot td.n{color:var(--acc);font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:16px}
+.unit{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 22px}
+.unit h3{font-size:19px}
+.unit p{margin:0 0 10px}.unit ul{margin:0 0 10px;padding-left:20px}.unit li{margin-bottom:4px}
+.unit strong{font-weight:700}
+.unit>:last-child{margin-bottom:0}
+.trunk .unit{border-top:4px solid var(--acc)}
+.dirs{background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+.path{padding-bottom:0}
+.path .unit{border-left:4px solid var(--acc);max-width:60em}
+.path ol{padding-left:22px;margin:0 0 10px}.path li{margin-bottom:8px}
+.next .unit{background:var(--accsoft);border-color:transparent;max-width:52em}
+.kb{border-top:1px solid var(--line)}
+.kbg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
+.grp.full{grid-column:1/-1}
+.grp.full details{max-width:860px}
+.grp h3{display:flex;gap:8px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.grp h3 span{color:var(--soft);font-weight:400;font-size:14px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 4px;min-height:44px;font-weight:500;list-style-position:outside}
+details[open]{background:var(--card);padding:0 16px 14px;margin-inline:-12px;border-radius:6px}
+details[open] summary{color:var(--acc)}
+details h2{font-size:16px;margin:18px 0 6px;color:var(--soft)}
+details h3{font-size:15px;margin:12px 0 4px}
+details p,details li{font-size:15px}
+details table{border-collapse:collapse;font-size:14px;display:block;overflow-x:auto}
+details td,details th{border:1px solid var(--line);padding:4px 8px}
+.meta{font-size:14px;color:var(--soft)}
+details img{display:block;max-width:100%;height:auto;margin:12px 0;border:1px solid var(--line);border-radius:8px;background:#fff}
+.off{color:var(--soft)}
+footer{color:var(--soft);font-size:14px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.kbg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top .q{font-size:16px}.unit{padding:16px}.mx tbody th{white-space:normal;font-size:14px}.mx th,.mx td{padding:8px 4px}.mx thead span{display:none}.mx td.n,.mx th.n{width:auto;font-size:13px}.mx i{width:12px;height:12px}}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+/* 每一頁共用：配色（鋁板底、黑字、一支橘色指針）與上方的站內導覽 */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#0d0e10,#ecedef);--soft:light-dark(#55585e,#a3a7ad);--card:light-dark(#fff,#1d1f23);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--accsoft:light-dark(#ffe3d6,#3a2015)}
+nav.site{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;padding:8px max(5vw,16px);background:var(--ink);border-bottom:1px solid color-mix(in srgb,var(--bg) 18%,transparent);font-size:14px}
+nav.site a{color:var(--bg);text-decoration:none;padding:8px 10px;border-radius:4px;min-height:36px;display:inline-flex;align-items:center}
+nav.site a:hover{background:color-mix(in srgb,var(--bg) 14%,transparent);color:var(--bg)}
+nav.site a[aria-current=page]{box-shadow:inset 0 -3px 0 var(--acc);font-weight:700}
+nav.site a:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.off{color:var(--soft)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+@media(max-width:600px){nav.site{padding:6px 8px;font-size:13px}nav.site a{padding:6px 8px}}
+
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<nav class="site" aria-label="網站"><a href="index.html">首頁</a><a href="map.html" aria-current=page>方向地圖</a><a href="lateral.html">側向動力學入門篇</a><a href="wiki.html">完整知識庫</a><a href="process.html">怎麼做的</a></nav>
+<header class="band top" id="map"><div class="wrap">
+  <h1>車輛動力學方向地圖 v0</h1>
+  <p class="q">每個領域各自在回答什麼問題？哪一個最適合你深入？這張圖只用知識庫裡有出處的內容寫成，每句話都能點回來源。</p>
+</div></header>
+
+<section class="band path"><div class="wrap"><div class="unit" id="u-path"><h3>從這裡開始讀</h3>
+<p>照這個順序讀，每一步都在回答上一步留下的問題。</p>
+<ol>
+<li><strong>購物車：只看幾何。</strong> 輪子指哪、車就走哪；輸入是速度和轉角，不需要力（<a href="wiki.html#kinematic-bicycle-model">運動學單車模型</a>）。留下的問題：高速時輪胎會斜著走，怎麼辦？</li>
+<li><strong>單車模型：動力學方程在這裡。</strong> 單車模型是把四輪車的前後各併成一輪。看 <a href="wiki.html#bicycle-model-lesson">學習頁：單車模型從哪來、怎麼推（一）</a> 的「推導」：步驟 1–3 是牛頓方程，步驟 4–5 是輪胎的線性模型，步驟 6 整理成狀態空間。輪胎的基本觀念也在這一步。</li>
+<li><strong>輪胎進階：線性不夠用時。</strong> 輪胎力有上限（<a href="wiki.html#tire-saturation">輪胎飽和與摩擦圓</a>），再來是 <a href="wiki.html#magic-formula">Magic Formula 輪胎模型</a>。</li>
+<li><strong>用模型回答問題。</strong> 車子推頭還是甩尾（<a href="wiki.html#understeer-gradient">不足轉向梯度</a>）。</li>
+<li><strong>跟實車對照。</strong> <a href="wiki.html#handling-tests">開迴路操控試驗</a></li>
+</ol>
+<p>目前只有第 2 步有完整的學習頁，其他步驟還是摘要卡，會依序補上學習頁（<a href="wiki.html#todo">待辦</a>）。</p></div></div></section>
+
+<section class="band pic"><div class="wrap">
+  <h2>單車模型（動力學）被 3 個方向共用，最值得先學</h2>
+  <p class="sub">橫列是模型與概念，直欄是五個方向；圓點表示該方向的頁面把它列為「需要的模型」。橘色列是兩個以上方向共用的。點名稱會打開完整知識庫裡的那一頁。</p>
+  <div class="scroll"><table class="mx"><thead><tr><th></th><th scope="col"><a href="wiki.html#dir-stability-control"><b>A</b><span>穩定控制</span></a></th><th scope="col"><a href="wiki.html#dir-path-tracking"><b>B</b><span>路徑追蹤</span></a></th><th scope="col"><a href="wiki.html#dir-handling"><b>C</b><span>操控調校</span></a></th><th scope="col"><a href="wiki.html#dir-ev-energy"><b>D</b><span>能耗續航</span></a></th><th scope="col"><a href="wiki.html#dir-ride-comfort"><b>E</b><span>乘適性</span></a></th><th class="n">用到</th></tr></thead><tbody><tr class="hot"><th scope="row"><a href="wiki.html#bicycle-model">單車模型（動力學）</a></th><td><i class=on></i></td><td><i class=on></i></td><td><i class=on></i></td><td><i></i></td><td><i></i></td><td class="n">3</td></tr><tr class=""><th scope="row"><a href="wiki.html#slip-angle-cornering-stiffness">輪胎側偏角與側偏剛度</a></th><td><i class=on></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="wiki.html#tire-saturation">輪胎飽和與摩擦圓</a></th><td><i class=on></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="wiki.html#sideslip-angle">車身側滑角</a></th><td><i class=on></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="wiki.html#kinematic-bicycle-model">運動學單車模型</a></th><td><i></i></td><td><i class=on></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="wiki.html#model-validation">模型驗證</a></th><td><i></i></td><td><i class=on></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="wiki.html#understeer-gradient">不足轉向梯度</a></th><td><i></i></td><td><i></i></td><td><i class=on></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="wiki.html#load-transfer">載荷轉移</a></th><td><i></i></td><td><i></i></td><td><i class=on></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="wiki.html#handling-tests">開迴路操控試驗</a></th><td><i></i></td><td><i></i></td><td><i class=on></i></td><td><i></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="wiki.html#longitudinal-model">縱向模型（道路阻力）</a></th><td><i></i></td><td><i></i></td><td><i></i></td><td><i class=on></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="wiki.html#energy-model">電動車能耗模型</a></th><td><i></i></td><td><i></i></td><td><i></i></td><td><i class=on></i></td><td><i></i></td><td class="n">1</td></tr><tr class=""><th scope="row"><a href="wiki.html#quarter-car-model">四分之一車模型</a></th><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i class=on></i></td><td class="n">1</td></tr></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap"><div class="unit" id="u-intro"><h3>這張地圖在回答什麼</h3>
+<p>核心問題：車輛動力學的各個領域，各自在回答什麼問題？哪一個最適合你深入？</p>
+<p>中間是每個方向都會用到的<strong>共同主幹</strong>，周圍是五個<strong>方向</strong>。每一句都連回知識庫裡有出處的頁面，點進去可以看原始來源。這一版收了 14 份公開來源，起點設定在你已經懂的理論力學、控制、訊號處理（<a href="wiki.html#me">學習者程度</a>）。</p></div></div></section>
+
+<section class="band trunk"><div class="wrap">
+  <h2>共同主幹</h2>
+  <p class="sub">不管走哪個方向，這三塊遲早都會碰到。</p>
+  <div class="cols"><div class="unit" id="u-trunk-models"><h3>共同主幹 ①：兩個方向的運動</h3>
+<ul>
+<li><strong>縱向</strong>：驅動力扣掉坡度、滾動、慣性、空氣四種阻力，決定加減速（<a href="wiki.html#longitudinal-model">縱向模型（道路阻力）</a>）。</li>
+<li><strong>側向與橫擺</strong>：<strong>單車模型</strong>把四輪車的前後各併成一輪，用來算轉彎時車子怎麼側移、怎麼轉頭。它代表的是四輪車，不是腳踏車（<a href="wiki.html#s03-guiggiani-misconceptions">Guiggiani</a>）。</li>
+<li>運動學版只看幾何，不算力，適合低速（<a href="wiki.html#kinematic-bicycle-model">運動學單車模型</a>）。</li>
+<li>動力學版加入輪胎側向力，車速高時需要（<a href="wiki.html#bicycle-model">單車模型（動力學）</a>）。</li>
+</ul></div><div class="unit" id="u-trunk-tire"><h3>共同主幹 ②：輪胎</h3>
+<ul>
+<li>輪胎指的方向和實際走的方向差一個<strong>側偏角</strong>；角度小時，側向力和它成正比，比例常數叫<strong>側偏剛度</strong>（<a href="wiki.html#slip-angle-cornering-stiffness">輪胎側偏角與側偏剛度</a>）。</li>
+<li>輪胎力有上限，縱向和側向共用，到頂叫<strong>飽和</strong>；這時線性模型失效（<a href="wiki.html#tire-saturation">輪胎飽和與摩擦圓</a>）。</li>
+<li>Magic Formula 用 B、C、D、E 四個係數描述整條曲線；峰值係數 D 在乾柏油為 1、冰面為 0.1（<a href="wiki.html#magic-formula">Magic Formula 輪胎模型</a>）。</li>
+</ul></div><div class="unit" id="u-trunk-validation"><h3>共同主幹 ③：驗證</h3>
+<p>模型寫完要跟可信的數據比：多步預測誤差、標準操控試驗、不同路面（<a href="wiki.html#model-validation">模型驗證</a>）。標準試驗用固定的方向盤輸入（繞圓、階躍、正弦）量車子反應，時域與頻域各至少做一種（<a href="wiki.html#handling-tests">開迴路操控試驗</a>）。</p></div></div>
+</div></section>
+
+<section class="band dirs"><div class="wrap">
+  <h2>五個方向</h2>
+  <p class="sub">每張卡：在做什麼、跟你背景的接點、第一步可以寫什麼程式。</p>
+  <div class="grid"><div class="unit" id="u-dir-stability"><h3>方向 A：底盤穩定控制（ESC）</h3>
+<p><strong>在做什麼</strong>：車子快打滑時用煞車把它拉回來。ESC 把實測橫擺角速度跟參考模型比，偏差太大就介入（<a href="wiki.html#s07-grip-2009">Grip 等人</a>）。難點是<strong>側滑角</strong>（車頭方向與實際前進方向的夾角）量產車量不到，只能估；一般駕駛時約 2 度以下（<a href="wiki.html#sideslip-angle">車身側滑角</a>）。</p>
+<p><strong>跟你的接點</strong>：觀測器、卡爾曼濾波是主角。</p>
+<p><strong>第一步</strong>：寫線性單車模型加觀測器，故意把側偏剛度改錯，看估測怎麼偏（<a href="wiki.html#dir-stability-control">方向：底盤穩定控制（ESC）</a>）。</p></div><div class="unit" id="u-dir-path"><h3>方向 B：自駕路徑規劃與追蹤</h3>
+<p><strong>在做什麼</strong>：讓車沿規劃路線走，關鍵是選一個夠準又算得動的模型放進控制器，例如 <strong>MPC</strong>（模型預測控制：每一步用模型預測未來幾步，再挑最好的輸入）。實測中，4 步預測誤差運動學模型為 0.33 m（200 ms 離散）、動力學模型為 0.27 m（100 ms 離散），中低速兩者差不多（<a href="wiki.html#s02-kong-2015">Kong 等人 2015</a>）。</p>
+<p><strong>跟你的接點</strong>：MPC、最佳控制。</p>
+<p><strong>第一步</strong>：同一組轉向輸入，比較兩種單車模型在不同車速下的軌跡差（<a href="wiki.html#dir-path-tracking">方向：自駕路徑規劃與追蹤</a>）。</p></div><div class="unit" id="u-dir-handling"><h3>方向 C：操控性能評估與調校</h3>
+<p><strong>在做什麼</strong>：把「開起來的感覺」變成數字再去調。代表指標是<strong>不足轉向梯度</strong>：轉彎越快需要多打多少方向，正值推頭、負值甩尾，單位 deg/g（<a href="wiki.html#understeer-gradient">不足轉向梯度</a>）。暫態則看響應時間、超越量、增益（<a href="wiki.html#handling-tests">開迴路操控試驗</a>）。</p>
+<p><strong>跟你的接點</strong>：頻域試驗就是量轉移函數。</p>
+<p><strong>第一步</strong>：用單車模型畫「方向盤角 → 橫擺角速度」的伯德圖，看車速改變時怎麼變（<a href="wiki.html#dir-handling">方向：操控性能評估與調校</a>）。</p></div><div class="unit" id="u-dir-ev"><h3>方向 D：電動車能耗與續航</h3>
+<p><strong>在做什麼</strong>：估一段路要耗多少電、煞車能回收多少，幾乎只用縱向模型。只用逐秒車速、加速度、坡度的模型，平均誤差可到 5.9%（<a href="wiki.html#s10-fiori-2016">Fiori、Ahn、Rakha 2016</a>）；空調等輔助負載全年約多耗 12%（<a href="wiki.html#energy-model">電動車能耗模型</a>）。</p>
+<p><strong>跟你的接點</strong>：數學最簡單、入門最快；數據驅動部分用到迴歸與訊號處理。</p>
+<p><strong>第一步</strong>：寫四個阻力項，輸入一段行車循環速度曲線，算輪端能量（<a href="wiki.html#dir-ev-energy">方向：電動車能耗與續航</a>）。</p></div><div class="unit" id="u-dir-ride"><h3>方向 E：懸吊與乘適性</h3>
+<p><strong>在做什麼</strong>：在坐得舒服和輪胎壓得住地之間取捨。基本工具是<strong>四分之一車模型</strong>：只取一個車角，車身與車輪兩個質量加彈簧阻尼（<a href="wiki.html#quarter-car-model">四分之一車模型</a>）。軟懸吊舒適但抓地差，硬的反之（<a href="wiki.html#s12-ribeiro-2026">Ribeiro、Cunha Jr. 2026</a>）。</p>
+<p><strong>跟你的接點</strong>：多自由度振動＋路面功率譜，理論力學和訊號處理最直接用得上。</p>
+<p><strong>第一步</strong>：寫四分之一車模型，畫「路面 → 車身加速度」頻率響應，找兩個共振頻率（<a href="wiki.html#dir-ride-comfort">方向：懸吊與乘適性</a>）。</p></div></div>
+</div></section>
+
+<section class="band next"><div class="wrap"><div class="unit" id="u-next"><h3>接下來怎麼選（推論）</h3>
+<p>A、B、C 三個方向都靠單車模型（<a href="wiki.html#bicycle-model">單車模型（動力學）</a>）；D 用縱向模型，E 用四分之一車模型。如果還沒想好，先寫一個自己的單車模型最划算，因為三個方向共用。從 <a href="wiki.html#bicycle-model-lesson">學習頁：單車模型從哪來、怎麼推（一）</a> 開始：有圖、有假設、一步一步推導。建議你讀完後挑一兩個有感覺的方向告訴我，下一輪就往那邊收來源、補 <a href="wiki.html#todo">待辦</a> 裡缺的公式，並更新 <a href="wiki.html#me">學習者程度</a>。</p></div></div></section>
+
+<footer class="band"><div class="wrap">每一句都連回<a href="wiki.html">完整知識庫</a>裡有出處的頁面。由 tools/build.py 產生；產生前會先跑知識庫檢查與產出檢查，沒過就不產生。</div></footer>
+
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+/* 每一頁共用：配色（鋁板底、黑字、一支橘色指針）與上方的站內導覽 */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#0d0e10,#ecedef);--soft:light-dark(#55585e,#a3a7ad);--card:light-dark(#fff,#1d1f23);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--accsoft:light-dark(#ffe3d6,#3a2015)}
+nav.site{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;padding:8px max(5vw,16px);background:var(--ink);border-bottom:1px solid color-mix(in srgb,var(--bg) 18%,transparent);font-size:14px}
+nav.site a{color:var(--bg);text-decoration:none;padding:8px 10px;border-radius:4px;min-height:36px;display:inline-flex;align-items:center}
+nav.site a:hover{background:color-mix(in srgb,var(--bg) 14%,transparent);color:var(--bg)}
+nav.site a[aria-current=page]{box-shadow:inset 0 -3px 0 var(--acc);font-weight:700}
+nav.site a:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.off{color:var(--soft)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+@media(max-width:600px){nav.site{padding:6px 8px;font-size:13px}nav.site a{padding:6px 8px}}

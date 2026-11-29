@@ -11,7 +11,8 @@ type: meta
 
 ## 學習頁
 
-- [[bicycle-model-lesson]] 學習頁：單車模型從哪來、怎麼推
+- [[bicycle-model-lesson-2]] 學習頁：單車模型從哪來、怎麼推（二）
+- [[bicycle-model-lesson]] 學習頁：單車模型從哪來、怎麼推（一）
 
 ## 來源
 

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}｜車輛動力學 Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+{{base_css}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Geist,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+a:hover{color:var(--acc)}
+.head{padding:18px max(5vw,16px) 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.head b{font-size:20px;letter-spacing:-.01em}
+.head span{color:var(--soft);font-size:14px}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1280px}
+aside{border-right:1px solid var(--line);padding:16px 14px 40px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+aside h2{font-size:13px;color:var(--soft);margin:18px 6px 6px;font-weight:700;letter-spacing:.02em}
+aside h2:first-child{margin-top:0}
+aside a{display:block;padding:7px 10px;border-radius:5px;text-decoration:none;font-size:14.5px;line-height:1.4}
+aside a:hover{background:var(--card)}
+aside a[aria-current=page]{background:var(--ink);color:var(--bg)}
+aside a:focus-visible,article a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mnav{display:none}
+article{padding:26px max(4vw,18px) 64px;max-width:860px}
+article h1{font-size:clamp(26px,3.6vw,36px);line-height:1.2;letter-spacing:-.015em;margin:0 0 8px;text-wrap:balance}
+.meta{color:var(--soft);font-size:14px;margin:0 0 18px}
+#body h2{font-size:20px;margin:34px 0 8px;padding-top:12px;border-top:2px solid var(--ink)}
+#body h3{font-size:17px;margin:20px 0 6px}
+#body p,#body li{max-width:42em}
+#body ul,#body ol{padding-left:22px}#body li{margin-bottom:5px}
+#body table{border-collapse:collapse;font-size:14.5px;display:block;overflow-x:auto;margin:10px 0 16px;background:var(--card)}
+#body td,#body th{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+#body th{text-align:left}
+#body img{display:block;max-width:100%;height:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:#fff}
+#body code{font-size:.9em;background:var(--card);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+#body blockquote{margin:12px 0;padding:8px 16px;border-left:4px solid var(--acc);background:var(--accsoft)}
+.pn{display:flex;gap:12px;margin:36px 0 0;flex-wrap:wrap}
+.pn a{flex:1 1 16em;display:block;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--card);text-decoration:none}
+.pn a b{display:block;font-size:13px;color:var(--acc)}
+.pn a.next{text-align:right}
+.back{margin-top:30px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+.back b{display:block;margin-bottom:4px;color:var(--ink)}
+.back a{margin-right:12px;display:inline-block;padding:2px 0}
+@media(max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  aside{display:none}
+  .mnav{display:block;border-bottom:1px solid var(--line)}
+  .mnav summary{padding:12px max(5vw,16px);font-weight:700;cursor:pointer;min-height:44px}
+  .mnav aside{display:block;position:static;max-height:none;border:0;padding-top:0}
+}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"},startup:{typeset:false}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<nav class="site" aria-label="網站">{{nav}}</nav>
+<div class="head"><b>{{heading}}</b><span>{{n}} 頁，一次看一頁。{{hint}}</span></div>
+<details class="mnav" id="mnav"><summary>目錄</summary><aside id="nav2"></aside></details>
+<div class="wrap">
+  <aside id="nav" aria-label="目錄"></aside>
+  <article>
+    <h1 id="t"></h1>
+    <p class="meta" id="m"></p>
+    <div id="body"></div>
+    <nav class="pn" id="pn" aria-label="上一頁與下一頁"></nav>
+    <div class="back" id="back"></div>
+  </article>
+</div>
+<script>
+const DATA = {{data}};
+const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const navHtml = DATA.nav.map(g => `<h2>${g.label}</h2>` +
+  g.items.map(i => `<a href="#${i.slug}" data-s="${i.slug}">${esc(i.title)}</a>`).join("")).join("");
+document.getElementById("nav").innerHTML = navHtml;
+document.getElementById("nav2").innerHTML = navHtml;
+function show() {
+  let s = decodeURIComponent(location.hash.slice(1));
+  if (!DATA.pages[s]) s = DATA.start;
+  const p = DATA.pages[s];
+  document.getElementById("t").textContent = p.t;
+  document.getElementById("m").innerHTML = p.m;
+  const body = document.getElementById("body");
+  body.innerHTML = p.h;
+  document.getElementById("pn").innerHTML = p.pn;
+  document.getElementById("back").innerHTML = p.b.length ?
+    "<b>連到這一頁的頁面</b>" + p.b.map(([k, t]) => `<a href="#${k}">${esc(t)}</a>`).join("") : "";
+  document.title = p.t + "｜{{title}}";
+  for (const a of document.querySelectorAll("aside a")) {
+    if (a.dataset.s === s) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  document.getElementById("mnav").open = false;
+  window.scrollTo(0, 0);
+  // 公式交給 MathJax；它還沒載入（或載入失敗）時，等 load 之後再排版，失敗就留下原始 LaTeX
+  const typeset = () => window.MathJax && MathJax.typesetPromise && MathJax.typesetPromise([body]).catch(() => {});
+  if (window.MathJax && MathJax.typesetPromise) typeset();
+  else window.addEventListener("load", () => {
+    const st = window.MathJax && MathJax.startup;
+    if (st && st.promise) st.promise.then(typeset);
+  }, {once: true});
+}
+window.addEventListener("hashchange", show);
+show();
+</script>
+</body>
+</html>
